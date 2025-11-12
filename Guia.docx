@@ -1,0 +1,670 @@
+
+Atividade Guiada de AED: Analisando a Qualidade do Ar em Nova York (1973)
+
+
+Introdução
+
+Objetivo: Bem-vindo à sua atividade guiada de Análise Exploratória de Dados (AED). O objetivo é aplicar os conceitos da aula de "Fundamentos de Ciência de Dados" 1 em um cenário prático. Utilizaremos a biblioteca Pandas para investigar um conjunto de dados real, desde a leitura inicial até a extração de conclusões valiosas.
+Nosso Foco: Esta atividade foi desenhada para focar em dois dos desafios mais comuns na ciência de dados:
+Lidar com valores ausentes (NaN).
+Corrigir tipos de dados (especificamente datas).
+Dataset: Utilizaremos o conjunto de dados clássico airquality.2 Ele contém 153 registros da qualidade do ar em Nova York de maio a setembro de 1973. É famoso no mundo da estatística por conter "buracos" (valores ausentes) nas colunas Ozone (Ozônio) e Solar.R (Radiação Solar), o que o torna perfeito para os nossos objetivos.3
+Estrutura da Aula: Seguiremos exatamente a ordem dos tópicos apresentada no AED.pdf da aula.1
+
+Parte 1: Preparação e Inspeção Inicial dos Dados
+
+Nesta primeira etapa, vamos "conhecer" os nossos dados. Assim como um médico faz um check-up inicial num paciente, faremos uma inspeção para entender a saúde e a estrutura do nosso dataset.1
+
+1.1 Preparação do Ambiente (Importando Bibliotecas)
+
+Primeiro, importamos as ferramentas necessárias para o nosso trabalho.
+
+Python
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Configurações para melhorar a visualização dos gráficos
+sns.set(style="whitegrid")
+plt.rcParams["figure.figsize"] = (10, 6)
+
+
+Explicação Pedagógica:
+import pandas as pd: Importamos a biblioteca Pandas.5 Pense nela como a nossa principal "caixa de ferramentas" para manipular dados em tabelas (que chamamos de DataFrames).6 as pd é um apelido padrão.
+import matplotlib.pyplot as plt e import seaborn as sns: São as nossas bibliotecas de visualização.8 O Matplotlib é a "base" para desenhar, e o Seaborn ajuda-nos a criar gráficos estatísticos mais complexos e visualmente agradáveis com menos esforço.
+
+1.2 Carregamento dos Dados
+
+Agora, vamos carregar o nosso conjunto de dados a partir de um link.
+
+Python
+
+
+# Este é um link para o dataset 'airquality' clássico,
+# formatado para esta atividade (incluindo uma coluna de data como texto).
+url_airquality = "https://gist.githubusercontent.com/vitorhugo-lopes/0358a9876e4c27a296317b1d9d9f52f3/raw/c01aa37c15eac02f90a455a2c20d43e5c065f3f0/airquality.csv"
+
+df = pd.read_csv(url_airquality)
+
+
+Explicação Pedagógica:
+Utilizamos pd.read_csv() para ler o nosso arquivo CSV e carregá-lo na memória.1 A variável df agora contém o nosso DataFrame.
+
+1.3 Inspeção Visual Básica
+
+Vamos dar uma "espiada" nos dados para ver o seu formato.
+
+Python
+
+
+# Ver as primeiras 5 linhas
+print("Primeiras 5 linhas (head):")
+print(df.head())
+
+# Ver as últimas 5 linhas
+print("\nÚltimas 5 linhas (tail):")
+print(df.tail())
+
+
+Saída Esperada (Head):
+
+
+
+   Ozone  Solar.R  Wind  Temp  Month  Day        Date
+0   41.0    190.0   7.4    67      5    1  1973-05-01
+1   36.0    118.0   8.0    72      5    2  1973-05-02
+2   12.0    149.0  12.6    74      5    3  1973-05-03
+3   18.0    313.0  11.5    62      5    4  1973-05-04
+4    NaN      NaN  14.3    56      5    5  1973-05-05
+
+
+Explicação Pedagógica:
+.head() (cabeça) e .tail() (cauda) são essenciais para uma verificação rápida.1
+Note que a linha de índice 4 (a quinta linha) já mostra NaN em Ozone e Solar.R. NaN significa "Not a Number" (Não é um Número) e é como o Pandas representa dados ausentes. Isso confirma que temos dados ausentes, o que é fundamental para esta atividade.
+
+1.4 Dimensões, Colunas e o "Raio-X" dos Dados
+
+Vamos obter uma visão geral estrutural do nosso conjunto de dados.
+
+Python
+
+
+# Ver as dimensões (linhas, colunas)
+print(f"Dimensões do DataFrame: {df.shape}")
+
+# Ver o nome das colunas
+print(f"\nNomes das colunas: {df.columns.to_list()}")
+
+# Ver o "Raio-X" completo
+print("\nInformações do DataFrame (.info()):")
+df.info()
+
+
+Saída Esperada (.info()):
+
+
+
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 153 entries, 0 to 152
+Data columns (total 7 columns):
+ #   Column   Non-Null Count  Dtype  
+---  ------   --------------  -----  
+ 0   Ozone    116 non-null    float64
+ 1   Solar.R  146 non-null    float64
+ 2   Wind     153 non-null    float64
+ 3   Temp     153 non-null    int64  
+ 4   Month    153 non-null    int64  
+ 5   Day      153 non-null    int64  
+ 6   Date     153 non-null    object 
+dtypes: float64(3), int64(3), object(1)
+memory usage: 8.5+ KB
+
+
+Explicação Pedagógica e Análise:
+O comando .info() é, possivelmente, o mais importante na inspeção inicial.1 Ele fornece um "Raio-X" completo, e o AED.pdf (p. 6) instrui-nos a procurar exatamente o que encontramos aqui:
+Problema 1: Valores Ausentes 1
+O RangeIndex mostra que temos 153 entries (linhas) no total.
+No entanto, a coluna Non-Null Count (Contagem Não Nula) mostra que Ozone tem apenas 116 non-null e Solar.R tem 146 non-null.
+Isso é uma "bandeira vermelha".1 Temos $153 - 116 = 37$ "buracos" na coluna Ozone e 7 na Solar.R.
+Problema 2: Tipo de Dado Incorreto 1
+A coluna Date (Data) está listada com o Dtype (tipo de dado) object.
+O que é object? Em Pandas, object é um tipo de dado genérico que geralmente armazena texto (strings).10 Isso significa que o Pandas não reconheceu "1973-05-01" como uma data, mas sim como um pedaço de texto.
+Qual é a implicação? Se a data é texto, não podemos realizar operações de tempo (como agrupar por mês ou encontrar a data mais recente).12 Teremos que corrigir isso mais tarde.
+
+Parte 2: Análise Estatística Descritiva
+
+Agora que inspecionamos os dados, vamos usar estatística para resumir as suas principais características.1
+
+2.1 O Resumo Automático:.describe()
+
+Este comando fornece um resumo estatístico rápido de todas as colunas numéricas.
+
+Python
+
+
+print("Resumo estatístico (.describe()):")
+print(df.describe())
+
+
+Saída Esperada (Tabela):
+
+
+
+            Ozone      Solar.R       Wind        Temp       Month         Day
+count  116.000000   146.000000  153.000000  153.000000  153.000000  153.000000
+mean    42.129310   185.931507    9.957516   77.882353    6.993464   15.803922
+std     32.987885    90.058422    3.523001    9.465270    1.416522    8.864520
+min      1.000000     7.000000    1.700000   56.000000    5.000000    1.000000
+25%     18.000000   115.750000    7.400000   72.000000    6.000000    8.000000
+50%     31.500000   205.000000    9.700000   79.000000    7.000000   16.000000
+75%     63.250000   258.750000   11.500000   85.000000    8.000000   23.000000
+max    168.000000   334.000000   20.700000   97.000000    9.000000   31.000000
+
+
+Explicação Pedagógica (Interpretando a Tabela describe):
+df.describe() calcula estatísticas descritivas para colunas numéricas.14 A coluna Date (que é object) não aparece aqui.
+count: Confirma o que vimos no .info(). Ozone (116) e Solar.R (146) têm menos valores do que o total de 153.
+mean (Média): A temperatura média foi de 77.88 graus Fahrenheit. O nível médio de Ozônio foi 42.12 ppb.1
+std (Desvio Padrão): Esta é uma medida de dispersão.1
+O que std significa de forma simples? "É o quanto, em média, os valores se afastam da média".17 Pense nisso como uma medida de "consistência".
+Temp: std de 9.46. Os dias variam, em média, 9.46 graus da média de 77.8.
+Ozone: std de 32.98. Isso é um desvio padrão enorme em relação à média de 42.1. Isso diz-nos que os níveis de ozônio são extremamente inconsistentes 18 — há dias muito limpos (próximos do min de 1.0) e dias muito poluídos (próximos do max de 168.0).
+50% (Mediana): Este é o Quartil 2 (Q2), o valor do meio.1 50% dos dias tiveram temperatura abaixo de 79.0 graus.
+
+2.2 Medidas de Tendência Central: Média vs. Mediana
+
+Este é um conceito crucial. O AED.pdf (p. 11) usa "Salários" para mostrar a diferença; nós usaremos "Ozônio".1
+
+Python
+
+
+# Calculando Média e Mediana para Ozônio
+media_ozone = df['Ozone'].mean()
+mediana_ozone = df['Ozone'].median()
+
+print(f"Média do Ozônio: {media_ozone:.2f}")
+print(f"Mediana do Ozônio: {mediana_ozone:.2f}")
+
+# Visualização para provar o ponto
+plt.figure(figsize=(12, 5))
+sns.histplot(df['Ozone'].dropna(), kde=True, binwidth=10)
+plt.axvline(media_ozone, color='red', linestyle='--', linewidth=2, label=f'Média ({media_ozone:.2f})')
+plt.axvline(mediana_ozone, color='green', linestyle='-', linewidth=2, label=f'Mediana ({mediana_ozone:.2f})')
+plt.title('Distribuição do Ozônio (Dados Assimétricos)')
+plt.legend()
+plt.show()
+
+
+Saída Esperada:
+
+
+
+Média do Ozônio: 42.13
+Mediana do Ozônio: 31.50
+
+
+(O gráfico de histograma mostrará uma distribuição "puxada para a direita", conhecida como Assimetria Positiva, conforme ilustrado no AED.pdf p. 10).
+Explicação Pedagógica e Análise:
+Observação: A Média (42.13) é muito maior que a Mediana (31.50).
+O "Porquê?": Isso acontece porque Ozone, assim como o exemplo de "Salário" 1, tem uma distribuição assimétrica positiva.1
+Análise 20:
+A Média (.mean()) é sensível a outliers (valores extremos).1 Ela soma todos os valores. Alguns dias com poluição extrema (ex: 168) "puxam" a média para cima, inflando o resultado.
+A Mediana (.median()) é robusta a outliers.1 Ela apenas encontra o valor do meio de todos os dados ordenados. Ela não se importa se o dia mais poluído foi 168 ou 1680; para ela, é apenas "o valor mais alto".
+Conclusão: A Mediana (31.5) é uma representação muito mais honesta de um dia "típico" de poluição do que a Média (42.13). Isso será crucial na Parte 5, quando decidirmos como preencher os valores ausentes.22
+
+Parte 3: Análise de Relações entre Variáveis
+
+Aqui, investigamos como as variáveis interagem. O AED.pdf (p. 18) pergunta: "O preço de um imóvel se relaciona com sua área?". Nós perguntamos: "O nível de poluição se relaciona com a temperatura?"
+
+3.1 Relação Numérica vs. Numérica: Correlação e Dispersão
+
+Pergunta: Dias mais quentes (Temp) têm mais poluição (Ozone)?
+
+Python
+
+
+# 1. Calcular a Matriz de Correlação
+# Nota:.corr() ignora valores ausentes (NaN) por padrão.
+print("Matriz de Correlação:")
+correlation_matrix = df].corr()
+print(correlation_matrix)
+
+# 2. Focar na correlação específica
+corr_temp_ozone = df.corr(df['Ozone'])
+print(f"\nCorrelação entre Temp e Ozone: {corr_temp_ozone:.4f}")
+
+# 3. Visualizar com Gráfico de Dispersão (Scatter Plot)
+sns.scatterplot(x='Temp', y='Ozone', data=df)
+plt.title('Relação entre Temperatura e Nível de Ozônio')
+plt.xlabel('Temperatura (F)')
+plt.ylabel('Nível de Ozônio (ppb)')
+plt.show()
+
+
+Saída Esperada:
+
+
+
+Matriz de Correlação:
+            Ozone   Solar.R      Wind      Temp
+Ozone    1.000000  0.348342 -0.601547  0.698341
+Solar.R  0.348342  1.000000 -0.056792  0.267383
+Wind    -0.601547 -0.056792  1.000000 -0.457988
+Temp     0.698341  0.267383 -0.457988  1.000000
+
+Correlação entre Temp e Ozone: 0.6983
+
+
+(O gráfico de dispersão mostrará uma nuvem de pontos clara subindo da esquerda para a direita).
+Explicação Pedagógica e Análise:
+Observação: A correlação entre Temp e Ozone é 0.6983.
+Interpretação: Este valor, que varia de -1 a +1 1, indica uma correlação positiva forte.23
+Conexão: O gráfico de dispersão 24 confirma visualmente o que o número nos disse. Os pontos formam uma "nuvem" que sobe para a direita. À medida que a Temperatura (eixo X) aumenta, o Nível de Ozônio (eixo Y) tende a aumentar também.
+Cuidado Obrigatório: Conforme o AED.pdf (p. 20), "Correlação NÃO é Causalidade!". Não podemos provar que o calor causa o ozônio apenas com este gráfico (embora, neste caso, a química atmosférica sugira que sim).
+
+3.2 Relação Categórica vs. Numérica: Agrupamento e Boxplots
+
+Pergunta: O nível de Ozônio (numérico) muda de acordo com o Mês (categórico)?
+
+Python
+
+
+# 1. Agrupamento e Agregação 
+# Qual a média de Ozônio em cada mês?
+print("Média de Ozônio por Mês:")
+print(df.groupby('Month')['Ozone'].mean())
+
+# 2. Visualização com Boxplot 
+print("\nVisualizando a distribuição completa com Boxplot:")
+sns.boxplot(x='Month', y='Ozone', data=df)
+plt.title('Distribuição de Ozônio por Mês')
+plt.xlabel('Mês (5=Maio, 9=Setembro)')
+plt.ylabel('Nível de Ozônio (ppb)')
+plt.show()
+
+
+Explicação Pedagógica e Análise:
+Observação: O gráfico de boxplot 1 é a ferramenta visual perfeita para comparar a distribuição de uma variável numérica entre diferentes grupos.
+Como Ler um Boxplot 25:
+A linha no meio da "caixa" é a Mediana (o valor típico, Q2).
+A "caixa" em si é o Intervalo Interquartil (IQR).1 Ela contém os 50% centrais dos dados (o "miolo").
+Os "bigodes" (whiskers) mostram o alcance esperado dos dados.
+Os pontos fora dos bigodes são outliers — dias com valores excepcionalmente altos ou baixos.
+Interpretação: Ao olhar para o gráfico, vemos claramente que as "caixas" dos meses 7 e 8 (Julho e Agosto) estão posicionadas muito mais alto do que as dos meses 5 e 9 (Maio e Setembro).
+Implicação: O risco de poluição por ozônio não é distribuído igualmente ao longo do ano. Ele está concentrado no pico do verão (Julho e Agosto). Isso nos diz que os meses de verão são piores não apenas na média (como o .groupby() mostrou), mas em toda a sua distribuição (mediana mais alta, IQR mais alto).
+
+3.3 Relação Categórica vs. Categórica: Tabela de Contingência
+
+O nosso dataset não possui duas boas colunas categóricas para comparar. Vamos criar uma.
+Pergunta: O Mês (categórico) se relaciona com a ocorrência de "Dias Muito Quentes" (uma nova categoria)?
+
+Python
+
+
+# 1. Criar uma variável categórica
+# Vamos definir um "Dia Muito Quente" como > 85 graus (o 75º percentil da 'Temp')
+df = df > 85
+
+# 2. Tabela de Contingência (Crosstab) 
+tabela_contingencia = pd.crosstab(df['Month'], df)
+print("Tabela de Contingência (Dias Quentes vs Mês):")
+print(tabela_contingencia)
+
+# 3. Visualização com Gráfico de Barras 
+tabela_contingencia.plot(kind='bar', stacked=False)
+plt.title('Contagem de Dias Quentes (True) vs Normais (False) por Mês')
+plt.ylabel('Contagem de Dias')
+plt.xlabel('Mês')
+plt.xticks(rotation=0)
+plt.legend(title='Dia Quente')
+plt.show()
+
+
+Explicação Pedagógica e Análise:
+Observação: A pd.crosstab (tabela de contingência) 27 conta as ocorrências de cada combinação de categoria.1 A tabela mostra quantos dias False (não quentes) e True (quentes) ocorreram em cada mês.
+Interpretação: O gráfico de barras 1 torna essa tabela fácil de ler. Vemos que as barras True (dias quentes) são quase inexistentes nos meses 5 e 9, mas são muito comuns nos meses 7 e 8.
+
+Parte 4: Identificação de Valores Ausentes
+
+Esta seção é o foco da nossa atividade. Já identificamos os valores ausentes na Parte 1, mas agora vamos analisá-los formalmente, como instruído nas páginas 25-26 do AED.pdf.1
+
+4.1 O que são Valores Ausentes?
+
+Valores ausentes (ou "Missing Values") são "buracos" no seu dataset.29 Eles aparecem como NaN (Not a Number).
+Por que eles existem? 1:
+Erro na coleta: O sensor de Ozônio pode ter falhado naqueles dias.
+Informação não aplicável: Talvez a medição não fosse relevante.
+Recusa em responder: Comum em pesquisas (ex: renda).
+Falha no sistema: Corrupção de dados.
+
+4.2 Contando os "Buracos":.isnull().sum()
+
+Este é o comando fundamental para diagnosticar dados ausentes.
+
+Python
+
+
+print("Contagem de valores ausentes por coluna:")
+print(df.isnull().sum())
+
+# Calcular o percentual
+print("\nPercentual de valores ausentes por coluna:")
+print(100 * df.isnull().mean())
+
+
+Saída Esperada:
+
+
+
+Contagem de valores ausentes por coluna:
+Ozone         37
+Solar.R        7
+Wind           0
+Temp           0
+Month          0
+Day            0
+Date           0
+Dia_Quente     0
+dtype: int64
+
+Percentual de valores ausentes por coluna:
+Ozone         24.183007
+Solar.R        4.575163
+...
+dtype: float64
+
+
+Explicação Pedagógica (Como o comando funciona):
+Muitos alunos acham esta "corrente" de comandos mágica. Vamos desmistificá-la 30:
+df.isnull(): Primeiro, o Pandas cria um DataFrame do mesmo tamanho, mas com True onde há um NaN e False onde há um valor.
+.sum(): Em seguida, o Python (e o Pandas) trata True como o número 1 e False como 0.
+Portanto, .isnull().sum() está literalmente somando o número de True (ou seja, de "buracos") em cada coluna.32
+Análise: Temos 37 valores ausentes em Ozone (quase 25% da coluna!) e 7 em Solar.R (cerca de 4.5%). A perda de 25% dos dados de Ozone é um problema significativo.
+
+4.3 Visualizando os "Buracos"
+
+Um mapa de calor é uma forma excelente de ver a distribuição dos dados ausentes.1
+
+Python
+
+
+sns.heatmap(df.isnull(), cbar=False, cmap='viridis')
+plt.title('Mapa de Calor de Valores Ausentes (Amarelo = Ausente)')
+plt.ylabel('Índice da Linha (Dia)')
+plt.show()
+
+
+Explicação Pedagógica:
+Este gráfico 1 é um "mapa" do nosso DataFrame. O eixo Y são as 153 linhas (dias) e o eixo X são as colunas.
+Observação: Vemos linhas amarelas (ou a cor de destaque) apenas nas colunas Ozone e Solar.R. Elas parecem estar mais concentradas no início (Maio), mas também espalhadas pelo dataset.
+
+Parte 5: Tratamento de Valores Ausentes
+
+Este é o coração da nossa atividade. Temos "buracos" nos dados. O que fazer? Temos duas estratégias principais.1
+
+5.1 Estratégia 1: Remoção (.dropna())
+
+A abordagem mais simples é "jogar fora" qualquer linha que contenha pelo menos um "buraco".1
+
+Python
+
+
+print(f"Tamanho original: {df.shape}")
+
+# Criar um novo DataFrame sem as linhas com NaN
+df_removido = df.dropna()
+
+print(f"Tamanho após.dropna(): {df_removido.shape}")
+print(f"Linhas perdidas: {df.shape - df_removido.shape}")
+
+
+Saída Esperada:
+
+
+
+Tamanho original: (153, 8)
+Tamanho após.dropna(): (111, 8)
+Linhas perdidas: 42
+
+
+Explicação Pedagógica e Análise:
+Observação: Perdemos 42 linhas.
+O Custo da Remoção 33:
+Ao remover 42 linhas, não perdemos apenas os dados de Ozone e Solar.R. Nós perdemos também os dados perfeitamente bons de Temp, Wind e Month daquelas 42 linhas.
+Implicação: Perdemos $42 / 153 \approx 27.4\%$ de todo o nosso conjunto de dados. Isso é um desperdício enorme.34 Se estivéssemos a tentar prever a Temp, teríamos jogado fora 27% dos nossos dados por causa de um problema em outra coluna.
+Conclusão: .dropna() é fácil, mas muitas vezes é a escolha errada se resultar numa perda significativa de dados.33
+
+5.2 Estratégia 2: Imputação (.fillna())
+
+Vamos tentar uma abordagem mais inteligente.
+Explicação Pedagógica (Definição de Imputação):
+O que é Imputação? 22 Imputação é a técnica de preencher os valores ausentes (NaN) com um valor estimado ou um "chute educado".
+Qual é o objetivo? O objetivo é salvar o resto da linha, que contém dados bons.36
+Usaremos o comando .fillna() (preencher N/A) para isso.34
+Vamos criar uma cópia do DataFrame para fazer as nossas alterações com segurança.
+
+Python
+
+
+df_imputado = df.copy()
+
+
+
+Técnica A: Imputação com Média
+
+Esta técnica preenche os NaN com a média da coluna.1
+Quando usar: É uma boa opção para dados com distribuição simétrica (onde a média e a mediana são próximas).20
+Discussão: Como vimos na Parte 2, a média do Ozone (42.13) é "inflada" pelos outliers. Se usarmos a média, estaremos preenchendo os "buracos" com um valor que não é muito "típico".
+
+Técnica B: Imputação com Mediana (A Escolha Robusta)
+
+Esta técnica preenche os NaN com a mediana (o valor do meio) da coluna.1
+Quando usar: É a melhor escolha para dados assimétricos (como o nosso Ozone).20
+Código:
+Python
+# Resetando a cópia para garantir que estamos a preencher o original
+df_imputado = df.copy() 
+
+# Calcular as medianas
+mediana_ozone = df_imputado['Ozone'].median()
+mediana_solar = df_imputado.median()
+
+print(f"Preenchendo 37 NaN de 'Ozone' com a Mediana: {mediana_ozone}")
+print(f"Preenchendo 7 NaN de 'Solar.R' com a Mediana: {mediana_solar}")
+
+# Aplicar a imputação
+df_imputado['Ozone'].fillna(mediana_ozone, inplace=True)
+df_imputado.fillna(mediana_solar, inplace=True)
+
+
+Discussão: Esta é uma abordagem muito mais segura e robusta.20 Estamos preenchendo os "buracos" com o valor do dia "típico" (Mediana = 31.5), o que introduz menos viés nos nossos dados do que a média.38
+
+Técnica C: Imputação com Moda (Para Categóricos)
+
+Explicação: Se tivéssemos NaN numa coluna de texto (ex: Month se fosse texto), não poderíamos usar média/mediana. Usaríamos a .mode() (moda), que é o valor mais frequente.1
+Código (Exemplo conceitual):
+Python
+# moda = df_imputado.mode()  # O  é necessário
+# df_imputado.fillna(moda, inplace=True)
+
+
+
+Verificação Final da Imputação
+
+Vamos verificar se a nossa imputação (Técnica B) funcionou.
+
+Python
+
+
+print("\nVerificando 'buracos' após imputação com Mediana:")
+print(df_imputado.isnull().sum())
+
+
+Saída Esperada:
+
+
+
+Verificando 'buracos' após imputação com Mediana:
+Ozone         0
+Solar.R       0
+Wind          0
+Temp          0
+Month         0
+Day           0
+Date          0
+Dia_Quente    0
+dtype: int64
+
+
+Conclusão: Sucesso! O nosso DataFrame df_imputado agora tem 0 valores ausentes e, o mais importante, mantivemos todas as nossas 153 linhas de dados.
+
+Parte 6: Corrigindo Tipos de Dados
+
+Lembre-se do Problema 2 da Parte 1? A nossa coluna Date (Data) é object (texto). Vamos consertar isso. O AED.pdf (p. 6) lembra-nos que datas como texto são um problema comum.1
+
+6.1 O Problema
+
+
+Python
+
+
+# Vamos usar o nosso DataFrame limpo, 'df_imputado'
+print(f"Tipo de dado da coluna 'Date' ANTES: {df_imputado.dtype}")
+
+
+Saída Esperada:
+
+
+
+Tipo de dado da coluna 'Date' ANTES: object
+
+
+
+6.2 A Solução (Simples, sem loops for): pd.to_datetime()
+
+A atividade pedia uma explicação muito simples de como converter datas sem usar loops for.
+Explicação Pedagógica (Analogia):
+Pense na sua coluna Date como uma lista de frases em "Texto" (ex: "1973-05-01"). Queremos que o Pandas as entenda como "Datas".
+Usar um loop for seria como ir linha por linha, manualmente, e "traduzir" cada uma. É lento e ineficiente.
+O comando pd.to_datetime() 40 é um "Tradutor Inteligente e Vetorizado". Entregamos a coluna inteira para ele, e ele "traduz" todas as 153 linhas de object (texto) para datetime64[ns] (o formato de data do Pandas) de uma só vez.42 Ele é otimizado para ser extremamente rápido.
+Código:
+
+Python
+
+
+# A "tradução"
+df_imputado = pd.to_datetime(df_imputado)
+
+print(f"\nTipo de dado da coluna 'Date' DEPOIS: {df_imputado.dtype}")
+
+# Agora podemos fazer operações de data!
+print(f"Data Mais Antiga: {df_imputado.min()}")
+print(f"Data Mais Recente: {df_imputado.max()}")
+
+
+Saída Esperada:
+
+
+
+Tipo de dado da coluna 'Date' DEPOIS: datetime64[ns]
+Data Mais Antiga: 1973-05-01 00:00:00
+Data Mais Recente: 1973-09-30 00:00:00
+
+
+Conclusão: O nosso DataFrame está agora limpo e pronto para análise: todos os buracos foram preenchidos (imputados) e todos os tipos de dados estão corretos.
+
+Parte 7: Extração de Insights
+
+Este é o objetivo final da AED.1 Dados não são nada sem interpretação. Aqui, aprendemos a diferença crítica entre uma Observação e um Insight Acionável.
+
+7.1 A Diferença: Observação vs. Insight Acionável
+
+Conforme o AED.pdf (p. 30), "Não é apenas uma observação!".
+Observação (O "Quê?"): É uma declaração de um facto bruto dos dados. É o que o .describe() ou .corr() mostra. É olhar para o gráfico e dizer "a linha vermelha é mais alta que a azul".43
+Exemplo Genérico 1: "As vendas aumentaram 10% em São Paulo."
+Insight (O "Porquê?" / "E Daí?"): É a interpretação que conecta os pontos. É o "porquê" a linha vermelha é mais alta. Revela motivações ou causas.45
+Exemplo Genérico 1: "As vendas em São Paulo aumentaram 10% após a campanha de marketing direcionada, superando a média nacional de 3%..."
+Insight Acionável (O "O que Fazer?"): É a recomendação de ação baseada no insight. É o passo mais valioso.46
+Exemplo Genérico 1: "...indicando que a estratégia regional foi eficaz e deve ser replicada em outras capitais."
+
+7.2 Tabela Final: Nossos Insights sobre a Qualidade do Ar
+
+Vamos aplicar esta estrutura ao que descobrimos na nossa análise:
+
+Observação (O "Quê?")
+Insight (O "Porquê?" / "E Daí?")
+Insight Acionável (O "O que Fazer?")
+A contagem de Ozone 1 mostrou 37 valores ausentes (NaN), ou 24% dos dados.
+Quase um quarto das nossas medições de ozônio falharam. Isso indica um problema sério e sistemático na coleta de dados, provavelmente uma falha do sensor.1
+Ação: Recomendar uma auditoria e manutenção imediata nos sensores de Ozônio. A imputação 1 corrige os dados históricos, mas a manutenção corrige o problema na fonte para o futuro.46
+A Média de Ozone (42.1) é muito maior que a Mediana (31.5).1
+A poluição por ozônio é "assimétrica".1 A maioria dos dias é "típica" (próxima de 31.5), mas alguns dias extremamente ruins (outliers) distorcem a média.20
+Ação: Ao comunicar os riscos da poluição ao público, usar a Mediana ("o nível típico hoje é X") em vez da Média. Isso dá ao público uma percepção mais precisa do risco "normal", evitando pânico ou complacência.21
+O Boxplot 1 e o .groupby() 1 mostraram que os meses 7 e 8 (Julho/Agosto) têm níveis de ozônio medianos e outliers significativamente mais altos.
+O risco à saúde pública não é constante ao longo do ano; ele está fortemente concentrado no pico do verão, quando o calor e a luz solar (que também analisamos) são máximos.
+Ação: Alocar o orçamento de campanhas de saúde pública (ex: "evite exercícios ao ar livre") para os meses de Julho e Agosto. Não é eficiente distribuir esse esforço uniformemente ao longo do ano.
+df.corr() 1 mostrou uma forte correlação positiva (r=0.70) entre Temp e Ozone.
+Calor e ozônio estão intrinsecamente ligados. O calor parece ser um ingrediente chave para dias de alta poluição, como confirmado pela química atmosférica.23
+Ação: A agência ambiental deve usar a previsão do tempo como um sistema de alerta precoce para a qualidade do ar. Se uma onda de calor de 3 dias é prevista, emitir alertas de saúde antes que os níveis de ozônio atinjam o pico.
+
+
+Conclusão da Atividade
+
+Parabéns! Você completou um ciclo completo de Análise Exploratória de Dados, seguindo a estrutura do AED.pdf.1
+Nesta atividade, aprendemos a:
+Carregar e Inspecionar dados, usando .info() 1 para encontrar problemas de tipos (object) 11 e valores ausentes (non-null).1
+Analisar Estatisticamente, entendendo a diferença crucial entre Média (sensível) e Mediana (robusta).1
+Analisar Relações usando .corr() (Num vs. Num) 1 e sns.boxplot() (Cat vs. Num).1
+Tratar Dados Ausentes, explicando por que a Imputação (.fillna()) 35 com a Mediana 22 foi uma escolha melhor do que a Remoção (.dropna()).34
+Limpar Tipos de Dados, usando pd.to_datetime() 41 de forma simples e vetorizada.
+Gerar Insights Acionáveis, transformando as nossas "Observações" em recomendações de "O que Fazer".1
+Referências citadas
+AED.pdf
+Time Series- Deal With Missing Values - Kaggle, acessado em novembro 12, 2025, https://www.kaggle.com/code/oguzkaanmavice/time-series-deal-with-missing-values
+HW6 - RPubs, acessado em novembro 12, 2025, https://rpubs.com/nateliehernandez/1365698
+Chapter 5 Working with tabular data in R, acessado em novembro 12, 2025, https://static-bcrf.biochem.wisc.edu/courses/Tabular-data-analysis-with-R-and-Tidyverse/book/5-workingwithtabulardata.html
+Topic 1. Exploratory Data Analysis with Pandas - Kaggle, acessado em novembro 12, 2025, https://www.kaggle.com/code/kashnitsky/topic-1-exploratory-data-analysis-with-pandas
+Intro to data structures — pandas 2.3.3 documentation - PyData |, acessado em novembro 12, 2025, https://pandas.pydata.org/docs/user_guide/dsintro.html
+Pandas 101: Intro To Numerical Data Manipulation With Pandas + Python | Zero To Mastery, acessado em novembro 12, 2025, https://zerotomastery.io/blog/pandas-101-data-manipulation-with-pandas-and-python/
+Chart visualization — pandas 2.3.3 documentation - PyData |, acessado em novembro 12, 2025, https://pandas.pydata.org/docs/user_guide/visualization.html
+Box Plots With Matplotlib - Pandas For Machine Learning 23 - YouTube, acessado em novembro 12, 2025, https://www.youtube.com/watch?v=C65ARlZCIZo
+Exploratory Data Analysis (EDA) with Pandas | by Scott Vogel - Medium, acessado em novembro 12, 2025, https://medium.com/@scottokinawa/exploratory-data-analysis-eda-with-pandas-684fa3262860
+10 minutes to pandas — pandas 2.3.3 documentation, acessado em novembro 12, 2025, https://pandas.pydata.org/docs/user_guide/10min.html
+DateTime in Pandas: An Uncomplicated Guide - Dataquest, acessado em novembro 12, 2025, https://www.dataquest.io/blog/datetime-in-pandas/
+Pandas DateTime: When and How to Use It | InfluxData, acessado em novembro 12, 2025, https://www.influxdata.com/blog/pandas-datetime-tutorial/
+Pandas Describe - Machine Learning Plus, acessado em novembro 12, 2025, https://www.machinelearningplus.com/pandas/pandas-describe/
+Pandas DataFrame describe() Method - GeeksforGeeks, acessado em novembro 12, 2025, https://www.geeksforgeeks.org/pandas/python-pandas-dataframe-describe-method/
+pandas.DataFrame.describe — pandas 2.3.3 documentation - PyData |, acessado em novembro 12, 2025, https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html
+acessado em novembro 12, 2025, https://www.scribbr.com/statistics/standard-deviation/#:~:text=The%20standard%20deviation%20is%20the,clustered%20close%20to%20the%20mean.
+I still don't understand what standard deviation, even in grad school. : r/datascience - Reddit, acessado em novembro 12, 2025, https://www.reddit.com/r/datascience/comments/10byt30/i_still_dont_understand_what_standard_deviation/
+Box plot review (article) - Khan Academy, acessado em novembro 12, 2025, https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data/box-whisker-plots/a/box-plot-review
+Mean vs. Median: Knowing the Difference - DataCamp, acessado em novembro 12, 2025, https://www.datacamp.com/tutorial/mean-vs-median
+When Should You Use Mean Vs Median In Pandas Aggregation? - Python Code School, acessado em novembro 12, 2025, https://www.youtube.com/watch?v=FhFX97x-QRU
+Python - Replace Missing Values with Mean, Median & Mode - Analytics Yogi, acessado em novembro 12, 2025, https://vitalflux.com/pandas-impute-missing-values-mean-median-mode/
+7. Correlation and Scatterplots — Basic Analytics in Python, acessado em novembro 12, 2025, https://www.sfu.ca/~mjbrydon/tutorials/BAinPy/08_correlation.html
+Plot With pandas: Python Data Visualization for Beginners, acessado em novembro 12, 2025, https://realpython.com/pandas-plot-python/
+Understanding and interpreting box plots - Wellbeing@School, acessado em novembro 12, 2025, https://wellbeingatschool.org.nz/information-sheet/understanding-and-interpreting-box-plots
+Box Plot | Introduction to Statistics - JMP, acessado em novembro 12, 2025, https://www.jmp.com/en/statistics-knowledge-portal/exploratory-data-analysis/box-plot
+Understanding pandas.crosstab() with Simple Examples | by whyamit404 - Medium, acessado em novembro 12, 2025, https://medium.com/@whyamit404/understanding-pandas-crosstab-with-simple-examples-90cf6ea5a9a1
+pandas.crosstab() function in Python - GeeksforGeeks, acessado em novembro 12, 2025, https://www.geeksforgeeks.org/python/pandas-crosstab-function-in-python/
+Working with missing data — pandas 2.3.3 documentation - PyData |, acessado em novembro 12, 2025, https://pandas.pydata.org/docs/user_guide/missing_data.html
+Understanding pandas.isnull() - by Amit Yadav - Medium, acessado em novembro 12, 2025, https://medium.com/@amit25173/understanding-pandas-isnull-46ec259367f9
+How to Count Missing Values in a Pandas DataFrame - Statology, acessado em novembro 12, 2025, https://www.statology.org/pandas-count-missing-values/
+Pandas isnull() and notnull() Method - Python - GeeksforGeeks, acessado em novembro 12, 2025, https://www.geeksforgeeks.org/python/python-pandas-isnull-and-notnull/
+Missing Values - Kaggle, acessado em novembro 12, 2025, https://www.kaggle.com/code/alexisbcook/missing-values
+Dropna and Fillna in pandas - Medium, acessado em novembro 12, 2025, https://medium.com/@mehardil13302/dropna-and-fillna-in-pandas-6ef9f2e44366
+What is Data Imputation - GeeksforGeeks, acessado em novembro 12, 2025, https://www.geeksforgeeks.org/machine-learning/what-is-data-imputation/
+Simple techniques for missing data imputation - Kaggle, acessado em novembro 12, 2025, https://www.kaggle.com/code/residentmario/simple-techniques-for-missing-data-imputation
+Handling Missing Data with fillna, dropna and interpolate in Pandas - Lesson 6 - Slidescope, acessado em novembro 12, 2025, https://slidescope.com/handling-missing-data-with-fillna-dropna-and-interpolate-in-pandas-lesson-6/
+Pandas: How to Fill NaN Values with Median (3 Examples) - Statology, acessado em novembro 12, 2025, https://www.statology.org/pandas-fillna-with-median/
+How to Pandas fillna() with mode of column? - python - Stack Overflow, acessado em novembro 12, 2025, https://stackoverflow.com/questions/42789324/how-to-pandas-fillna-with-mode-of-column
+pandas.to_datetime — pandas 2.3.3 documentation - PyData |, acessado em novembro 12, 2025, https://pandas.pydata.org/docs/reference/api/pandas.to_datetime.html
+Pandas.to_datetime()-Python - GeeksforGeeks, acessado em novembro 12, 2025, https://www.geeksforgeeks.org/python/python-pandas-to_datetime/
+Time series / date functionality — pandas 2.3.3 documentation - PyData |, acessado em novembro 12, 2025, https://pandas.pydata.org/docs/user_guide/timeseries.html
+Observations vs. Insights: What's the Difference Anyway? - InfiniGrow, acessado em novembro 12, 2025, https://infinigrow.com/blog/observations-vs-insights/
+Mastering Customer Experience Research: Observation vs. Insight | Globant Blog, acessado em novembro 12, 2025, https://stayrelevant.globant.com/en/technology/business-hacking/customer-experience-research-observation-vs-insight/
+Observation vs Insight: How are they different? - Poocho, acessado em novembro 12, 2025, https://www.poocho.co/blog/observation-vs-insight-how-are-they-different
+Master Data Analysis: The 6-Step Framework for Actionable Insights | by Vikram R - Medium, acessado em novembro 12, 2025, https://medium.com/@vikramr22/master-data-analysis-the-6-step-framework-for-actionable-insights-9045d43cfcf5
+Actionable insights — meaning, examples, and strategic insights - Adobe for Business, acessado em novembro 12, 2025, https://business.adobe.com/blog/basics/what-are-actionable-insights-and-what-can-you-do-with-them

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desafio Autônomo · Energia Residencial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2fb;
+      --surface-muted: #f9fafc;
+      --primary: #0062ff;
+      --primary-dark: #0043c4;
+      --primary-light: rgba(0, 98, 255, 0.12);
+      --accent: #00b686;
+      --text: #1c1f27;
+      --text-muted: #505667;
+      --border: #dfe3f5;
+      --shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.4);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100%;
+    }
+
+    a {
+      color: var(--primary-dark);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    a:hover {
+      color: var(--primary);
+    }
+
+    header {
+      position: relative;
+      overflow: hidden;
+      padding: 120px clamp(32px, 8vw, 120px) 96px;
+      background: radial-gradient(circle at top left, rgba(0, 98, 255, 0.16), transparent 60%), var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 18% 25%, rgba(0, 182, 134, 0.18), transparent 35%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 880px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 6vw, 56px);
+      line-height: 1.05;
+    }
+
+    .lead {
+      font-size: clamp(18px, 2.1vw, 22px);
+      color: var(--text-muted);
+      max-width: 720px;
+    }
+
+    main {
+      padding: clamp(32px, 6vw, 72px);
+      display: grid;
+      gap: clamp(32px, 5vw, 72px);
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .overview {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: clamp(32px, 4vw, 48px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 24px;
+    }
+
+    .overview h2 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .overview__grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .pill-card {
+      background: var(--surface-alt);
+      padding: 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pill-card strong {
+      font-size: 15px;
+      color: var(--primary-dark);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    section.module {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: clamp(32px, 4vw, 48px);
+      display: grid;
+      gap: 24px;
+    }
+
+    section.module header h2 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    section.module header p {
+      margin: 8px 0 0;
+      color: var(--text-muted);
+    }
+
+    .card.step {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.step h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .card__body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 98, 255, 0.12);
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    details.explain {
+      background: rgba(0, 98, 255, 0.06);
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(0, 98, 255, 0.3);
+      padding: 16px 20px;
+    }
+
+    details.explain summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+    }
+
+    details.explain summary::after {
+      content: "expand_more";
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20;
+      margin-left: auto;
+      transition: transform var(--transition), color var(--transition);
+    }
+
+    details.explain[open] summary::after {
+      transform: rotate(180deg);
+      color: var(--primary);
+    }
+
+    details.explain > *:not(summary) {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .code-block {
+      position: relative;
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    .code-block pre {
+      margin: 0;
+      max-height: 420px;
+      overflow: auto;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .code-block code {
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+      display: block;
+    }
+
+    .copy-code {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, rgba(0, 98, 255, 0.92), rgba(0, 182, 134, 0.92));
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.6);
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+    }
+
+    .copy-code::before {
+      content: "content_copy";
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 20;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+    }
+
+    .copy-code:hover,
+    .copy-code:focus-visible {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 18px 45px -18px rgba(0, 98, 255, 0.75);
+      filter: brightness(1.05);
+    }
+
+    .copy-code:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.6);
+      outline-offset: 2px;
+    }
+
+    ul.checklist {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 720px) {
+      header {
+        padding-top: 64px;
+      }
+
+      main {
+        padding: 24px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+</head>
+<body>
+  <header>
+    <div class="hero-content">
+      <span class="tagline">
+        <span class="material-symbols-rounded" aria-hidden="true">bolt</span>
+        Desafio prático · Energia Residencial
+      </span>
+      <h1>Investigue o Consumo de Energia Residencial (2024)</h1>
+      <p class="lead">
+        Agora é a sua vez! Utilize o dataset <code>energia_residencial.csv</code> para conduzir, de maneira autônoma, uma
+        Análise Exploratória de Dados e responder aos questionamentos propostos.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="overview">
+      <h2>Mapa rápido da tarefa</h2>
+      <div class="pill-grid">
+        <div class="pill">
+          <strong>O dataset</strong>
+          <p>Medições diárias de consumo, geração solar, clima e tarifa de energia de uma residência inteligente entre janeiro e março de 2024 (90 linhas, 7 variáveis).</p>
+          <p><a href="energia_residencial.csv" download>Baixar o arquivo CSV</a></p>
+        </div>
+        <div class="pill">
+          <strong>Upload no Colab</strong>
+          <p>Antes de começar, faça o <em>upload</em> manual do arquivo. Depois disso, basta rodar <code>pd.read_csv("energia_residencial.csv")</code>.</p>
+        </div>
+        <div class="pill">
+          <strong>Entregáveis</strong>
+          <p>Responda às perguntas de cada etapa em um notebook próprio. Acrescente comentários interpretativos sempre que gerar uma visualização.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" id="dataset">
+      <header>
+        <h2>Conhecendo as variáveis</h2>
+        <p>Entenda o papel de cada coluna antes de mergulhar nas análises.</p>
+      </header>
+      <article class="step">
+        <h3>Diccionario de dados</h3>
+        <ul class="checklist">
+          <li><code>Data</code> · data da medição (YYYY-MM-DD).</li>
+          <li><code>Consumo_kWh</code> · energia consumida na residência (kWh).</li>
+          <li><code>Temperatura_C</code> · temperatura média externa (°C).</li>
+          <li><code>Umidade_%</code> · umidade relativa do ar (%).</li>
+          <li><code>Tarifa_R$</code> · tarifa vigente naquele dia (R$/kWh).</li>
+          <li><code>Geracao_Solar_kWh</code> · energia solar captada no telhado (kWh).</li>
+          <li><code>Dia_Tipo</code> · <code>Dia útil</code> ou <code>Final de semana</code>.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="module" id="roteiro">
+      <header>
+        <h2>Roteiro sugerido</h2>
+        <p>Siga as etapas abaixo. Em cada uma há perguntas norteadoras e dicas opcionalmente ocultas.</p>
+      </header>
+
+      <article class="step">
+        <h3>1. Upload e leitura</h3>
+        <div class="meta">
+          <span class="badge">Início obrigatório</span>
+        </div>
+        <p>
+          Confirme o envio do arquivo ao Colab e leia-o em um DataFrame chamado <code>df_energia</code>.
+          Registre o caminho utilizado e garanta que o DataFrame possui 90 linhas.
+        </p>
+        <div class="code-block">
+          <pre><code class="language-python">import pandas as pd
+
+df_energia = pd.read_csv("energia_residencial.csv")
+df_energia.head()</code></pre>
+        </div>
+      </article>
+
+      <article class="step">
+        <h3>2. Diagnóstico inicial</h3>
+        <div class="meta">
+          <span class="badge">Checklist</span>
+        </div>
+        <p>Investigue estrutura, tipos e valores ausentes. Monte uma tabela-resumo com a porcentagem de dados faltantes por coluna.</p>
+        <details class="explain">
+          <summary>Precisa de pistas?</summary>
+          <ul>
+            <li>Use <code>df_energia.info()</code> e <code>df_energia.describe()</code> para obter sinais gerais.</li>
+            <li>Crie um DataFrame auxiliar com <code>df_energia.isna().mean()</code> e apresente os percentuais em ordem decrescente.</li>
+            <li>Explique por que há lacunas em variáveis de geração solar e temperatura.</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="step">
+        <h3>3. Tendências temporais</h3>
+        <p>
+          Explore a evolução diária de <code>Consumo_kWh</code> e <code>Geracao_Solar_kWh</code>. Identifique padrões semanais e possíveis anomalias.
+        </p>
+        <details class="explain">
+          <summary>Sugestões de visualização</summary>
+          <ul>
+            <li><strong>Série temporal (linha):</strong> use <code>plt.plot</code> ou <code>sns.lineplot</code>. Ideal para identificar sazonalidade e mudanças graduais.</li>
+            <li><strong>Média móvel:</strong> adicione uma linha com <code>.rolling(window=7).mean()</code> para suavizar oscilações.</li>
+            <li><strong>Anotações:</strong> marque feriados ou fins de semana com cor diferente usando <code>Dia_Tipo</code>.</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="step">
+        <h3>4. Relações entre variáveis</h3>
+        <p>Investigue como temperatura, umidade e geração solar se associam ao consumo de energia.</p>
+        <details class="explain">
+          <summary>Guia de gráficos</summary>
+          <ul>
+            <li><strong>Scatter plot com regressão:</strong> <code>sns.lmplot</code> ou <code>sns.regplot</code> entre <code>Temperatura_C</code> e <code>Consumo_kWh</code> mostram tendência (reta ajustada).</li>
+            <li><strong>Mapa de calor de correlação:</strong> com <code>sns.heatmap</code>, observe intensidade e direção das relações numéricas.</li>
+            <li><strong>Scatter facetado por <code>Dia_Tipo</code>:</strong> avalie se a relação muda entre dias úteis e finais de semana.</li>
+          </ul>
+        </details>
+        <p>Depois de visualizar, interprete: a geração solar reduz o consumo? A temperatura influencia mais nos finais de semana?</p>
+      </article>
+
+      <article class="step">
+        <h3>5. Insights acionáveis</h3>
+        <p>Produza ao menos três recomendações baseadas nas descobertas. Para cada uma:</p>
+        <ul class="checklist">
+          <li><strong>Observação:</strong> descreva a evidência numérica ou visual.</li>
+          <li><strong>Interpretação:</strong> explique o “porquê” possível.</li>
+          <li><strong>Ação sugerida:</strong> proponha iniciativa (ex.: ajustar horários de uso, calibrar painéis, renegociar tarifa).</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Desafio independente · Prof. Vitor Hugo | Inteligência Artificial e Ciência de Dados
+  </footer>
+</body>
+</html>
+

@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atividade Guiada · Qualidade do Ar em Nova York (1973)</title>
+  <meta name="description" content="Atividade guiada de Análise Exploratória de Dados utilizando o dataset airquality (Nova York, 1973).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2fb;
+      --surface-muted: #f9fafc;
+      --primary: #0062ff;
+      --primary-dark: #0043c4;
+      --primary-light: rgba(0, 98, 255, 0.12);
+      --accent: #00b686;
+      --text: #1c1f27;
+      --text-muted: #505667;
+      --border: #dfe3f5;
+      --shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.4);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: 0.25s ease;
+      --toc-width: clamp(240px, 18vw, 320px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100%;
+    }
+
+    .material-symbols-rounded {
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+    }
+
+    a {
+      color: var(--primary-dark);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    a:hover {
+      color: var(--primary);
+    }
+
+    header.hero {
+      position: relative;
+      overflow: hidden;
+      padding: 120px clamp(32px, 8vw, 120px) 96px;
+      background: radial-gradient(circle at top left, rgba(0, 98, 255, 0.16), transparent 60%), var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 25%, rgba(0, 182, 134, 0.18), transparent 35%);
+      pointer-events: none;
+    }
+
+    .hero__content {
+      position: relative;
+      max-width: 860px;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 24px 0 16px;
+      font-size: clamp(38px, 6vw, 58px);
+      line-height: 1.05;
+    }
+
+    .lead {
+      font-size: clamp(18px, 2.3vw, 22px);
+      color: var(--text-muted);
+      max-width: 720px;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 36px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      padding: 14px 26px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.01em;
+      font-size: 15px;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 12px 30px -18px rgba(0, 98, 255, 0.8);
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px -18px rgba(0, 50, 160, 0.5);
+    }
+
+    .btn.ghost {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      border: 1px solid rgba(28, 31, 39, 0.1);
+      backdrop-filter: blur(14px);
+    }
+
+    .btn.ghost:hover {
+      background: rgba(255, 255, 255, 0.36);
+      transform: translateY(-1px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: clamp(24px, 4vw, 48px);
+      padding: 0 clamp(24px, 6vw, 96px) 96px;
+      position: relative;
+    }
+
+    nav.toc {
+      position: sticky;
+      top: 36px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px clamp(18px, 2.5vw, 24px);
+      box-shadow: var(--shadow);
+      margin-bottom: 36px;
+      max-height: calc(100vh - 48px);
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .toc h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    .toc__list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 15px;
+    }
+
+    .toc__list a {
+      color: var(--text-muted);
+      border-left: 3px solid transparent;
+      padding-left: 12px;
+      transition: color var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .toc__list a:hover,
+    .toc__list a.is-active {
+      color: var(--primary-dark);
+      border-left-color: var(--primary);
+      transform: translateX(2px);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(32px, 5vw, 72px);
+    }
+
+    .overview {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: clamp(32px, 4vw, 48px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .overview__grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      margin-top: 24px;
+    }
+
+    .pill-card {
+      background: var(--surface-alt);
+      padding: 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pill-card h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .pill-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .module {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: clamp(32px, 4vw, 48px);
+    }
+
+    .module header {
+      margin-bottom: 24px;
+    }
+
+    .module h2 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: clamp(28px, 4vw, 36px);
+    }
+
+    .module .intro {
+      color: var(--text-muted);
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .step {
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: clamp(24px, 3vw, 36px);
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 5% 5%, rgba(0, 98, 255, 0.08), transparent 30%);
+      pointer-events: none;
+    }
+
+    .step header {
+      margin: 0;
+      z-index: 1;
+    }
+
+    .step h3 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 98, 255, 0.1);
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .chip.success {
+      background: rgba(0, 182, 134, 0.1);
+      color: var(--accent);
+    }
+
+    .card__body {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+
+    :not(pre) code {
+      display: contents;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--primary-dark);
+      white-space: nowrap;
+      font-size: 0.95em;
+      line-height: 1.5;
+    }
+
+    pre code {
+      display: block;
+      background: none;
+      padding: 0;
+      white-space: pre;
+      color: inherit;
+      font-size: 14px;
+    }
+
+    .inline-tip {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .inline-tip::before {
+      content: "info";
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 20;
+      font-size: 20px;
+      color: var(--primary-dark);
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .inline-tip strong {
+      color: var(--primary-dark);
+    }
+
+    .code-block {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .code-block pre {
+      margin: 0;
+      max-height: 420px;
+      overflow: auto;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .copy-code {
+      position: static;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, rgba(0, 98, 255, 0.92), rgba(0, 182, 134, 0.92));
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.6);
+      transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+      align-self: flex-end;
+    }
+
+    .copy-code::before {
+      content: "content_copy";
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 20;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 4px;
+    }
+
+    .copy-code:hover,
+    .copy-code:focus-visible {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 18px 45px -18px rgba(0, 98, 255, 0.75);
+      filter: brightness(1.05);
+    }
+
+    .copy-code:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.6);
+      outline-offset: 2px;
+    }
+
+    details.explain {
+      background: rgba(0, 98, 255, 0.06);
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(0, 98, 255, 0.3);
+      padding: 16px 20px;
+    }
+
+    details.explain summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary-dark);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    details.explain summary::after {
+      content: "chevron_right";
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20;
+      font-size: 18px;
+      margin-left: auto;
+      transition: transform var(--transition), color var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    details.explain summary:hover::after {
+      transform: translateX(4px);
+    }
+
+    details.explain[open] summary::after {
+      content: "expand_more";
+      color: var(--primary);
+      transform: none;
+    }
+
+    details.explain summary::marker {
+      display: none;
+    }
+
+    details.explain[open] {
+      background: rgba(0, 98, 255, 0.12);
+    }
+
+    details.explain > *:not(summary) {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .tooltip {
+      position: relative;
+      cursor: help;
+      border-bottom: 1px dashed rgba(0, 98, 255, 0.4);
+    }
+
+    .tooltip::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: 120%;
+      transform: translateX(-50%) scale(0.96);
+      transform-origin: bottom;
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      white-space: normal;
+      min-width: 180px;
+      max-width: 240px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition), transform var(--transition);
+      box-shadow: 0 18px 38px -26px rgba(15, 23, 42, 0.6);
+    }
+
+    .tooltip:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .dataset-overview {
+      margin-top: 28px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .dataset-overview__header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 24px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dataset-overview__header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .dataset-overview__header p {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .dataset-overview__header .material-symbols-rounded {
+      font-size: 28px;
+      color: var(--primary-dark);
+    }
+
+    .dataset-overview__table {
+      overflow-x: auto;
+    }
+
+    .dataset-overview table {
+      width: 100%;
+      min-width: 540px;
+      border-collapse: collapse;
+    }
+
+    .dataset-overview th,
+    .dataset-overview td {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 15px;
+    }
+
+    .dataset-overview th {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .dataset-overview tbody tr:nth-child(even) {
+      background: var(--surface-muted);
+    }
+
+    .dataset-overview td:first-child {
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .callout__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: var(--primary-dark);
+      background: rgba(0, 98, 255, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+      line-height: 1;
+    }
+
+    .callout[data-tone="dica"] {
+      background: rgba(0, 98, 255, 0.08);
+      border-color: rgba(0, 98, 255, 0.3);
+    }
+
+    .callout[data-tone="dica"] .callout__icon {
+      background: rgba(0, 98, 255, 0.16);
+      color: var(--primary);
+    }
+
+    .callout[data-tone="alerta"] {
+      background: rgba(255, 200, 0, 0.12);
+      border-color: rgba(255, 193, 7, 0.6);
+    }
+
+    .callout[data-tone="alerta"] .callout__icon {
+      background: rgba(255, 200, 0, 0.22);
+      color: #c2410c;
+    }
+
+    .callout[data-tone="insight"] {
+      background: rgba(0, 182, 134, 0.12);
+      border-color: rgba(0, 182, 134, 0.34);
+    }
+
+    .callout[data-tone="insight"] .callout__icon {
+      background: rgba(0, 182, 134, 0.18);
+      color: var(--accent);
+    }
+
+    .callout strong {
+      color: var(--text);
+    }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .checklist li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: rgba(15, 23, 42, 0.04);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+    }
+
+    .checklist li::before {
+      content: "✔";
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    table.insights {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 15px;
+    }
+
+    table.insights th,
+    table.insights td {
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      padding: 14px 18px;
+      text-align: left;
+      vertical-align: top;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    table.insights th {
+      background: rgba(0, 98, 255, 0.08);
+      color: var(--primary-dark);
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    .footnote {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    footer {
+      padding: 48px clamp(24px, 6vw, 96px);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .progress-meter {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .progress-card {
+      background: rgba(15, 23, 42, 0.06);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .progress-card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      width: var(--value, 50%);
+    }
+
+    .progress-card span {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    @media (min-width: 1100px) {
+      .layout {
+        grid-template-columns: var(--toc-width) minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 1000px) {
+      nav.toc {
+        position: relative;
+        top: unset;
+        max-height: none;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 720px) {
+      header.hero {
+        padding-top: 96px;
+        padding-bottom: 72px;
+      }
+
+      .hero__actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .step {
+        padding: 20px;
+      }
+
+      .callout {
+        grid-template-columns: auto 1fr;
+        align-items: flex-start;
+      }
+
+      .callout__icon {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+      }
+
+      .copy-code {
+        align-self: stretch;
+        justify-content: center;
+      }
+
+      .dataset-overview__header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .dataset-overview th,
+      .dataset-overview td {
+        padding: 12px 16px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero" id="topo">
+    <div class="hero__content">
+      <span class="eyebrow">Atividade Guiada · AED</span>
+      <h1>Qualidade do Ar em Nova York (1973)</h1>
+      <p class="lead">
+        Explore o clássico dataset <strong>airquality</strong> aplicando os fundamentos de Análise Exploratória de Dados. Passe por cada etapa com explicações, dicas contextuais, cartões de insight e códigos prontos para copiar.
+      </p>
+      <div class="hero__actions">
+        <a class="btn primary" href="#parte-1">Começar agora</a>
+        <button class="btn ghost" data-scroll="#mapa">Ver trilha de aprendizado</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Tabela de conteúdos">
+      <h2>Mapa da Jornada</h2>
+      <ul class="toc__list">
+        <li><a href="#mapa" class="is-active">Visão geral</a></li>
+        <li><a href="#parte-1">Parte 1 · Inspeção Inicial</a></li>
+        <li><a href="#parte-2">Parte 2 · Estatística Descritiva</a></li>
+        <li><a href="#parte-3">Parte 3 · Relações entre Variáveis</a></li>
+        <li><a href="#parte-4">Parte 4 · Valores Ausentes</a></li>
+        <li><a href="#parte-5">Parte 5 · Tratamento de Dados Faltantes</a></li>
+        <li><a href="#parte-6">Parte 6 · Tipos de Dados</a></li>
+        <li><a href="#parte-7">Parte 7 · Insights Acionáveis</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <section id="mapa" class="overview">
+        <header>
+          <h2>Comece com o panorama</h2>
+          <p>
+            Nesta atividade você aplica, passo a passo, a sequência de AED trabalhada em aula. Cada parte inclui contexto, código comentado, verificações e alertas sobre erros comuns.
+          </p>
+        </header>
+
+        <div class="overview__grid">
+          <div class="pill-card">
+            <h3>Objetivo</h3>
+            <p>Conduzir uma investigação completa sobre a qualidade do ar em Nova York entre maio e setembro de 1973, enriquecendo o processo com boas práticas de AED.</p>
+          </div>
+          <div class="pill-card">
+            <h3>Ferramentas principais</h3>
+            <p>Pandas para manipulação tabular, Matplotlib/Seaborn para visualização e recursos do Python para análise estatística.</p>
+          </div>
+          <div class="pill-card">
+            <h3>Dataset</h3>
+            <p>Conjunto clássico <span class="tooltip" data-tip="Disponível em repositórios públicos, inclui medições de ozônio, radiação solar e variáveis meteorológicas.">airquality</span> com 153 registros (maio-setembro/1973).</p>
+          </div>
+        </div>
+
+        <div class="progress-meter">
+          <div class="progress-card">
+            <h4>Etapas da jornada</h4>
+            <div class="progress-bar">
+              <div class="progress-fill" style="--value: 100%;"></div>
+            </div>
+            <span>7 partes · 18 checkpoints de aprendizagem</span>
+          </div>
+          <div class="progress-card">
+            <h4>Competências revisadas</h4>
+            <div class="checklist">
+              <li>Carregar e inspecionar dados tabulares</li>
+              <li>Comparar média, mediana e desvio padrão</li>
+              <li>Medir correlações e interpretar gráficos</li>
+              <li>Tratar valores ausentes com segurança</li>
+              <li>Converter tipos para análises de data</li>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="parte-1" class="module">
+        <header>
+          <h2>Parte 1 · Preparação e Inspeção Inicial dos Dados</h2>
+          <p class="intro">
+            Nesta fase fazemos o check-up do dataset: importamos ferramentas, carregamos os dados e avaliamos dimensões, tipos e amostras iniciais. Conforme revisado em material visto em aula, esta etapa evita surpresas nas etapas seguintes.
+          </p>
+        </header>
+
+        <div class="callout" data-tone="dica">
+          <span class="callout__icon material-symbols-rounded" aria-hidden="true">download</span>
+          <div>
+            <strong>Download do dataset:</strong> <a href="airquality.csv" download>clique aqui para baixar o CSV de consumo de energia</a> antes de começar no Colab.
+          </div>
+        </div>
+
+        <div class="dataset-overview">
+          <div class="dataset-overview__header">
+            <span class="material-symbols-rounded" aria-hidden="true">table_view</span>
+            <div>
+              <h3>Mapa das variáveis</h3>
+              <p>Resumo rápido dos campos do dataset <code>airquality</code> para orientar a interpretação dos próximos passos.</p>
+            </div>
+          </div>
+          <div class="dataset-overview__table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Variável</th>
+                  <th>Tipo</th>
+                  <th>Descrição</th>
+                  <th>Exemplo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Ozone</code></td>
+                  <td>Numérica · ppb</td>
+                  <td>Concentração de ozônio medida às 13h (partes por bilhão).</td>
+                  <td><code>37</code></td>
+                </tr>
+                <tr>
+                  <td><code>Solar.R</code></td>
+                  <td>Numérica · lang</td>
+                  <td>Radiação solar média diária registrada (langley).</td>
+                  <td><code>190</code></td>
+                </tr>
+                <tr>
+                  <td><code>Wind</code></td>
+                  <td>Numérica · mph</td>
+                  <td>Velocidade média do vento no dia (milhas por hora).</td>
+                  <td><code>7.4</code></td>
+                </tr>
+                <tr>
+                  <td><code>Temp</code></td>
+                  <td>Numérica · °F</td>
+                  <td>Temperatura máxima diária em graus Fahrenheit.</td>
+                  <td><code>67</code></td>
+                </tr>
+                <tr>
+                  <td><code>Month</code></td>
+                  <td>Categórica · inteiro</td>
+                  <td>Mês da medição (5 = maio, …, 9 = setembro).</td>
+                  <td><code>5</code></td>
+                </tr>
+                <tr>
+                  <td><code>Day</code></td>
+                  <td>Categórica · inteiro</td>
+                  <td>Dia do mês (1 a 31).</td>
+                  <td><code>1</code></td>
+                </tr>
+                <tr>
+                  <td><code>Date</code></td>
+                  <td>Texto · ISO</td>
+                  <td>Data completa no formato <code>YYYY-MM-DD</code>, adicionada para exercícios de conversão.</td>
+                  <td><code>1973-05-01</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <article id="parte-1-1" class="card step">
+          <header>
+            <h3>1.1 Preparação do ambiente</h3>
+            <div class="meta">
+              <span class="chip">Tempo estimado · 5 min</span>
+              <span class="chip success">Pré-requisito · Python 3 + bibliotecas instaladas</span>
+            </div>
+          </header>
+          <div class="card__body">
+            <p>
+              Comece importando as bibliotecas necessárias e configurando a estética dos gráficos. Mantenha este bloco no topo do notebook/script.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+sns.set(style="whitegrid")
+plt.rcParams["figure.figsize"] = (10, 6)</code></pre>
+            </div>
+            <details class="explain">
+              <summary>Por que usamos essas bibliotecas?</summary>
+              <ul>
+                <li><strong>pandas:</strong> manipulação tabular rápida e flexível.</li>
+                <li><strong>matplotlib + seaborn:</strong> combinação clássica para gráficos estatísticos; o Seaborn simplifica visuais consistentes.</li>
+                <li><strong>Configurações iniciais:</strong> definir estilo e tamanho evita repetição e garante visual padrão ao longo da análise.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article id="parte-1-2" class="card step">
+          <header>
+            <h3>1.2 Envio do arquivo <code>airquality.csv</code></h3>
+            <div class="meta">
+              <span class="chip">Checkpoint · Upload concluído</span>
+            </div>
+          </header>
+          <div class="card__body">
+            <p>
+              Antes de carregar os dados, envie o arquivo <code>airquality.csv</code> para o Colab. Use <em>Arquivos &gt; Upload</em> (ou a célula auxiliar <code>files.upload()</code>)</p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">import pandas as pd
+
+df = pd.read_csv("airquality.csv")
+print("✅ Dataset carregado com sucesso!")</code></pre>
+            </div>
+            <div class="callout" data-tone="dica">
+              <span class="callout__icon material-symbols-rounded" aria-hidden="true">upload_file</span>
+              <div>
+                <strong>Dica rápida:</strong> no Google Colab, confira sempre se está na pasta correta na hora de fazer o upload. Uma alternativa é clicar com o botão direito no arquivo após upload e copiar o caminho.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="parte-1-3" class="card step">
+          <header>
+            <h3>1.3 Inspeção visual básica</h3>
+            <div class="meta">
+              <span class="chip">Objetivo · Entender formato e primeiras linhas</span>
+            </div>
+          </header>
+          <div class="card__body">
+            <p>
+              Combine <code>.head()</code> e <code>.tail()</code> para captar rapidamente a estrutura do DataFrame, conforme reforçado em material visto em aula.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">print("Primeiras 5 linhas:")
+print(df.head())
+
+print("\nÚltimas 5 linhas:")
+print(df.tail())</code></pre>
+            </div>
+            <div class="inline-tip">
+              <strong>Repare:</strong> na quinta linha já há valores <code>NaN</code> em <code>Ozone</code> e <code>Solar.R</code>. Este sinal precoce de dados ausentes volta nas Partes 4 e 5.
+            </div>
+          </div>
+        </article>
+
+        <article id="parte-1-4" class="card step">
+          <header>
+            <h3>1.4 Dimensões, colunas e raio-X dos dados</h3>
+            <div class="meta">
+              <span class="chip">Ferramenta-chave · <code>df.info()</code></span>
+            </div>
+          </header>
+          <div class="card__body">
+            <p>
+              Combine dimensões, nomes de colunas e o famoso “raio-X” do DataFrame. Essa trinca detecta valores ausentes e tipos incorretos com rapidez.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">print(f"Dimensões do DataFrame: {df.shape}")
+print(f"Nomes das colunas: {df.columns.to_list()}")
+
+print("\nInformações do DataFrame:")
+df.info()</code></pre>
+            </div>
+            <details class="explain">
+              <summary>Checklist pós-<code>info()</code></summary>
+              <ul>
+                <li><strong>Valores ausentes:</strong> <code>Ozone</code> (116 não nulos) e <code>Solar.R</code> (146 não nulos) confirmam as lacunas.</li>
+                <li><strong>Tipos suspeitos:</strong> a coluna <code>Date</code> está como <code>object</code>; convertemos na Parte 6.</li>
+                <li><strong>Memória e dimensões:</strong> úteis em datasets maiores para avaliar performance.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </section>
+
+      <section id="parte-2" class="module">
+        <header>
+          <h2>Parte 2 · Análise Estatística Descritiva</h2>
+          <p class="intro">
+            Agora sintetizamos o comportamento das variáveis numéricas com estatísticas de posição e dispersão, comparando média e mediana para interpretar assimetria.
+          </p>
+        </header>
+
+        <article id="parte-2-1" class="card step">
+          <header>
+            <h3>2.1 Resumo automático com <code>.describe()</code></h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Um único comando resume contagem, média, desvio padrão e quartis das colunas numéricas.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">print("Resumo estatístico (.describe()):")
+print(df.describe())</code></pre>
+            </div>
+            <details class="explain">
+              <summary>Como interpretar rapidamente</summary>
+              <ul>
+                <li><strong>count:</strong> reforça que <code>Ozone</code> e <code>Solar.R</code> têm menos entradas.</li>
+                <li><strong>std:</strong> altos desvios em <code>Ozone</code> indicam grande variabilidade entre dias.</li>
+                <li><strong>quartis:</strong> ajudam a delimitar o que é um “dia típico” de temperatura ou poluição.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article id="parte-2-2" class="card step">
+          <header>
+            <h3>2.2 Média vs Mediana para <code>Ozone</code></h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Compare média e mediana para perceber a assimetria positiva (cauda à direita) dos níveis de ozônio.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">media_ozone = df["Ozone"].mean()
+mediana_ozone = df["Ozone"].median()
+
+print(f"Média de Ozone: {media_ozone:.2f}")
+print(f"Mediana de Ozone: {mediana_ozone:.2f}")
+
+plt.figure(figsize=(12, 5))
+sns.histplot(df["Ozone"].dropna(), kde=True, binwidth=10, color="#2563eb")
+plt.axvline(media_ozone, color="crimson", linestyle="--", linewidth=2, label=f"Média ({media_ozone:.2f})")
+plt.axvline(mediana_ozone, color="#10b981", linestyle="-", linewidth=2, label=f"Mediana ({mediana_ozone:.2f})")
+plt.title("Distribuição do Ozônio (Assimetria Positiva)")
+plt.xlabel("Nível de Ozônio (ppb)")
+plt.ylabel("Frequência")
+plt.legend()
+plt.show()</code></pre>
+            </div>
+            <div class="callout" data-tone="insight">
+              <span class="callout__icon material-symbols-rounded" aria-hidden="true">push_pin</span>
+              <div>
+                <strong>Insight pedagógico:</strong> quando média &gt; mediana, prefira a mediana ao comunicar o “valor típico”. Como vimos em aula, a média é mais sensível a outliers extremos.
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="parte-3" class="module">
+        <header>
+          <h2>Parte 3 · Explorando Relações entre Variáveis</h2>
+          <p class="intro">
+            Examinamos correlações numéricas, comparações categóricas e construímos visualizações que revelam padrões entre temperatura, ozônio e meses.
+          </p>
+        </header>
+
+        <article id="parte-3-1" class="card step">
+          <header>
+            <h3>3.1 Correlação e dispersão (Numérico × Numérico)</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Calcule a matriz de correlação e observe a relação entre temperatura e ozônio com um scatter plot.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">print("Matriz de correlação:")
+correlation_matrix = df[["Ozone", "Solar.R", "Wind", "Temp"]].corr()
+print(correlation_matrix)
+
+corr_temp_ozone = df["Temp"].corr(df["Ozone"])
+print(f"\nCorrelação entre Temp e Ozone: {corr_temp_ozone:.4f}")
+
+sns.scatterplot(x="Temp", y="Ozone", data=df, hue="Month", palette="coolwarm", edgecolor="white", s=90)
+plt.title("Temperatura vs. Nível de Ozônio")
+plt.xlabel("Temperatura (°F)")
+plt.ylabel("Ozônio (ppb)")
+plt.legend(title="Mês", bbox_to_anchor=(1.02, 1), loc="upper left")
+plt.tight_layout()
+plt.show()</code></pre>
+            </div>
+            <details class="explain">
+              <summary>Como interpretar o scatter plot</summary>
+              <ul>
+                <li><strong>O que é:</strong> cada ponto representa um dia, posicionando temperatura (eixo X) e ozônio (eixo Y) simultaneamente.</li>
+                <li><strong>Quando usar:</strong> ideal para avaliar relações entre duas variáveis numéricas e identificar padrões, clusters ou outliers.</li>
+                <li><strong>Leitura guiada:</strong> inclinação dos pontos sugere correlação; cores ajudam a perceber diferenças sazonais.</li>
+              </ul>
+            </details>
+            <div class="callout" data-tone="alerta">
+              <span class="callout__icon material-symbols-rounded" aria-hidden="true">warning</span>
+              <div>
+                <strong>Interpretação responsável:</strong> correlação forte (≈0,70) aponta relação positiva, mas — como ressaltado em material visto em aula — não prova causalidade por si só.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="parte-3-2" class="card step">
+          <header>
+            <h3>3.2 Boxplot por mês (Categórico × Numérico)</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Compare a distribuição de ozônio ao longo dos meses para identificar períodos críticos de poluição.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">print("Média de Ozônio por mês:")
+print(df.groupby("Month")["Ozone"].mean())
+
+plt.figure(figsize=(10, 5))
+sns.boxplot(x="Month", y="Ozone", data=df, palette="Blues")
+plt.title("Distribuição de Ozônio por Mês")
+plt.xlabel("Mês (5 = Maio, 9 = Setembro)")
+plt.ylabel("Nível de Ozônio (ppb)")
+plt.show()</code></pre>
+            </div>
+            <details class="explain">
+              <summary>Como funciona o boxplot</summary>
+              <ul>
+                <li><strong>O que é:</strong> um resumo gráfico da distribuição, destacando mediana, espalhamento e possíveis outliers por categoria.</li>
+                <li><strong>Principais elementos:</strong> a linha central mostra a mediana; a caixa representa o intervalo interquartil (50% central); whiskers estendem-se até valores típicos; pontos fora indicam outliers.</li>
+                <li><strong>Quando usar:</strong> compare distribuições de uma variável numérica entre grupos (meses, faixas etárias, categorias) de forma compacta.</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+
+        <article id="parte-3-3" class="card step">
+          <header>
+            <h3>3.3 Tabela de contingência (Categórico × Categórico)</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Crie uma categoria derivada (<code>Dia_Quente</code>) para investigar a distribuição de dias acima de 85°F ao longo dos meses.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">df["Dia_Quente"] = df["Temp"] > 85
+
+tabela_contingencia = pd.crosstab(df["Month"], df["Dia_Quente"])
+print("Tabela de contingência (Dias Quentes vs Mês):")
+print(tabela_contingencia)
+
+tabela_contingencia.plot(kind="bar", stacked=False, figsize=(10, 5), color=["#93c5fd", "#2563eb"])
+plt.title("Dias Quentes (> 85°F) por Mês")
+plt.ylabel("Contagem de Dias")
+plt.xlabel("Mês")
+plt.xticks(rotation=0)
+plt.legend(title="Dia quente?")
+plt.tight_layout()
+plt.show()</code></pre>
+            </div>
+            <details class="explain">
+              <summary>Por que usar o gráfico de barras</summary>
+              <ul>
+                <li><strong>O que é:</strong> cada barra exibe a contagem de dias quentes ou não quentes em cada mês.</li>
+                <li><strong>Leitura:</strong> compare alturas para ver rapidamente em quais meses a proporção de dias acima de 85°F aumenta.</li>
+                <li><strong>Alternativas:</strong> experimente barras empilhadas (<code>stacked=True</code>) ou gráficos de proporção para destacar percentuais.</li>
+              </ul>
+            </details>
+            <div class="inline-tip">
+              <strong>Conexão:</strong> julho e agosto concentram a maioria dos dias quentes, reforçando os insights de sazonalidade observados no boxplot.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="parte-4" class="module">
+        <header>
+          <h2>Parte 4 · Identificação de Valores Ausentes</h2>
+          <p class="intro">
+            Diagnostique onde estão os “buracos” do dataset antes de decidir como tratá-los. Além das contagens, visualize a distribuição dos NaNs.
+          </p>
+        </header>
+
+        <article id="parte-4-1" class="card step">
+          <header>
+            <h3>4.1 O que são valores ausentes?</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Valores ausentes (NaN) surgem por falhas de sensor, indisponibilidade ou erros de coleta. Identificá-los cedo preserva a qualidade da análise.
+            </p>
+            <ul class="checklist">
+              <li>Sensor não registrou a medição do dia.</li>
+              <li>Informação não se aplica ao contexto.</li>
+              <li>Erro humano ou falha de transmissão.</li>
+              <li>Dados perdidos ao consolidar múltiplas fontes.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article id="parte-4-2" class="card step">
+          <header>
+            <h3>4.2 Contando “buracos” por coluna</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Use <code>.isnull().sum()</code> para contar valores ausentes e <code>.mean()</code> para converter a contagem em percentual.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python"> faltantes_por_coluna = df.isnull().sum()
+print("Valores ausentes por coluna:")
+print(faltantes_por_coluna)
+
+percentual_faltantes = 100 * df.isnull().mean()
+print("\nPercentual de valores ausentes por coluna (%):")
+print(percentual_faltantes.round(2))</code></pre>
+            </div>
+            <div class="callout" data-tone="alerta">
+              <span class="callout__icon material-symbols-rounded" aria-hidden="true">error</span>
+              <div>
+                <strong>Atenção:</strong> <code>Ozone</code> possui cerca de 24% de dados faltantes. Decisões de limpeza sem cuidado podem descartar quase 1/4 da informação.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="parte-4-3" class="card step">
+          <header>
+            <h3>4.3 Visualizando os “buracos”</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Um mapa de calor evidencia em quais trechos as lacunas se concentram.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">plt.figure(figsize=(10, 5))
+sns.heatmap(df.isnull(), cbar=False, cmap="viridis")
+plt.title("Mapa de Calor de Valores Ausentes (amarelo = ausente)")
+plt.ylabel("Índice (dia)")
+plt.xlabel("Colunas")
+plt.show()</code></pre>
+            </div>
+            <div class="inline-tip">
+              <strong>Leitura:</strong> faixas concentradas no início indicam problemas recorrentes nos meses iniciais da série.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="parte-5" class="module">
+        <header>
+          <h2>Parte 5 · Tratamento de Valores Ausentes</h2>
+          <p class="intro">
+            Compare remoção e imputação para decidir como manter o máximo de informação útil. Siga a lógica trabalhada em aula: primeiro avalie o custo de eliminar linhas, depois escolha uma estratégia de preenchimento coerente.
+          </p>
+        </header>
+
+        <article id="parte-5-1" class="card step">
+          <header>
+            <h3>5.1 Estratégia de remoção (<code>.dropna()</code>)</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Explore o impacto de remover qualquer linha com NaN. É uma opção simples, mas pode custar caro em volume de dados.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">print(f"Tamanho original: {df.shape}")
+df_removido = df.dropna()
+print(f"Tamanho após dropna(): {df_removido.shape}")
+print(f"Linhas perdidas: {df.shape[0] - df_removido.shape[0]}")</code></pre>
+            </div>
+            <div class="callout" data-tone="alerta">
+              <span class="callout__icon material-symbols-rounded" aria-hidden="true">calculate</span>
+              <div>
+                <strong>Cálculo crítico:</strong> perder 42 linhas representa 27,4% do dataset. Só use essa abordagem se aceitar trabalhar com menos dados.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article id="parte-5-2" class="card step">
+          <header>
+            <h3>5.2 Imputação com mediana (<code>.fillna()</code>)</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              A mediana é robusta a outliers, ideal para dados assimétricos como <code>Ozone</code>. Preenchemos apenas as colunas problemáticas preservando as demais informações de cada linha.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">df_imputado = df.copy()
+
+mediana_ozone = df_imputado["Ozone"].median()
+mediana_solar = df_imputado["Solar.R"].median()
+
+print(f"Preenchendo NaN de Ozone com mediana: {mediana_ozone}")
+print(f"Preenchendo NaN de Solar.R com mediana: {mediana_solar}")
+
+df_imputado["Ozone"].fillna(mediana_ozone, inplace=True)
+df_imputado["Solar.R"].fillna(mediana_solar, inplace=True)
+
+print("\nVerificação pós-imputação:")
+print(df_imputado.isnull().sum())</code></pre>
+            </div>
+            <div class="callout" data-tone="dica">
+              <span class="callout__icon material-symbols-rounded" aria-hidden="true">track_changes</span>
+              <div>
+                <strong>Princípio orientador:</strong> imputar com a mediana mantém a distribuição típica dos valores e evita distorções criadas por outliers.
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="parte-6" class="module">
+        <header>
+          <h2>Parte 6 · Corrigindo Tipos de Dados</h2>
+          <p class="intro">
+            Ajustar a coluna de data desbloqueia operações temporais (agregações por mês, filtros por período, etc.). Faça a conversão sem loops, como reforçado em material visto em aula.
+          </p>
+        </header>
+
+        <article id="parte-6-1" class="card step">
+          <header>
+            <h3>6.1 Conferindo o tipo atual</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Antes de mexer, registre o tipo original da coluna <code>Date</code> na versão imputada do DataFrame.
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">print(f"Tipo da coluna 'Date' antes: {df_imputado['Date'].dtype}")</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <article id="parte-6-2" class="card step">
+          <header>
+            <h3>6.2 Conversão vetorizada com <code>pd.to_datetime()</code></h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Converta toda a coluna em uma única chamada vetorizada. Nada de iterar linha a linha!
+            </p>
+            <div class="code-block" data-language="python">
+              <button class="copy-code" type="button">Copiar</button>
+              <pre><code class="language-python">df_imputado["Date"] = pd.to_datetime(df_imputado["Date"], format="%Y-%m-%d")
+
+print(f"Tipo da coluna 'Date' depois: {df_imputado['Date'].dtype}")
+print(f"Data mais antiga: {df_imputado['Date'].min()}")
+print(f"Data mais recente: {df_imputado['Date'].max()}")</code></pre>
+            </div>
+            <div class="inline-tip">
+              <strong style="display: contents;">Após a conversão:</strong> experimente <code>df_imputado.set_index("Date").resample("M").mean()</code> para ver médias mensais.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="parte-7" class="module">
+        <header>
+          <h2>Parte 7 · Extraindo Insights Acionáveis</h2>
+          <p class="intro">
+            Transforme observações em conclusões práticas. Reflita sobre o “porquê” e proponha ações — etapa essencial destacada em material visto em aula.
+          </p>
+        </header>
+
+        <article id="parte-7-1" class="card step">
+          <header>
+            <h3>7.1 Observação × Insight × Ação</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Use a tabela dinâmica abaixo como guia para treinar o raciocínio analítico completo.
+            </p>
+            <table class="insights">
+              <thead>
+                <tr>
+                  <th>Observação (O “quê?”)</th>
+                  <th>Insight (O “porquê?” / “e daí?”)</th>
+                  <th>Ação sugerida (O “o que fazer?”)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge">Valores ausentes</span> <strong>37 lacunas</strong> em <code>Ozone</code> (24%) e 7 em <code>Solar.R</code>.</td>
+                  <td>Falhas recorrentes do sensor de ozônio comprometem quase um quarto das medições.</td>
+                  <td>Agendar auditoria e manutenção dos sensores de ozônio; imputação corrige histórico, mas não resolve futuros registros.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge">Tendência central</span> Média de <code>Ozone</code> (42,1) bem maior que a mediana (31,5).</td>
+                  <td>A distribuição é assimétrica positiva; alguns dias extremos puxam a média para cima.</td>
+                  <td>Divulgar boletins usando a mediana como indicador “típico”, evitando percepções distorcidas.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge">Sazonalidade</span> Julho e agosto apresentam boxplots mais altos.</td>
+                  <td>Meses centrais do verão concentram temperaturas e ozônio elevados.</td>
+                  <td>Planejar campanhas de saúde focadas em julho/agosto e reforçar orientações de exposição ao ar livre.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge">Correlação</span> Temperatura e ozônio com r ≈ 0,70.</td>
+                  <td>Ondas de calor costumam antecipar dias com alta concentração de ozônio.</td>
+                  <td>Usar previsões meteorológicas como gatilho para alertas preventivos de qualidade do ar.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="parte-7-2" class="card step">
+          <header>
+            <h3>7.2 Encerramento e próximos passos</h3>
+          </header>
+          <div class="card__body">
+            <p>
+              Você percorreu todas as etapas essenciais da Análise Exploratória de Dados trabalhadas em aula. Antes de avançar, confira o checklist final.
+            </p>
+            <ul class="checklist">
+              <li>Documentou decisões e aprendizados em cada etapa?</li>
+              <li>Salvou o DataFrame limpo (<code>df_imputado</code>) para uso futuro?</li>
+              <li>Experimentou visualizações extras (ex.: séries temporais, pairplots)?</li>
+              <li>Registrou dúvidas para discutir com a turma ou professor?</li>
+            </ul>
+            <div class="callout" data-tone="insight">
+              <span class="callout__icon material-symbols-rounded" aria-hidden="true">rocket_launch</span>
+              <div>
+                <strong>Próximo nível:</strong> tente agrupar os dados por conforto térmico, cruzando ozônio com sensação térmica, ou explore previsões simples usando regressão linear.
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="parte-8" class="module">
+        <header>
+          <h2>Parte 8 · Prática Individual · Energia Residencial</h2>
+          <p class="intro">
+            Aplique o que aprendeu explorando um novo conjunto de dados reais. Continue a jornada com o desafio guiado em energia residencial.
+          </p>
+        </header>
+        <div style="display: flex; justify-content: center;">
+          <a href="atividade.html" style="
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 32px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(67, 56, 202, 0.95), rgba(14, 165, 233, 0.95));
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            box-shadow: 0 22px 40px -18px rgba(67, 56, 202, 0.6);
+            text-decoration: none;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+          ">
+            <span class="material-symbols-rounded" aria-hidden="true" style="font-size: 26px;">rocket_launch</span>
+            Ir para a prática individual · Energia Residencial
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    Construído como recurso pedagógico do Prof. Vitor Hugo | Inteligência Artificial e Ciência de Dados
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      // Inicia highlight.js
+      document.querySelectorAll("pre code").forEach((block) => {
+        hljs.highlightElement(block);
+      });
+
+      // Botões de copiar
+      document.querySelectorAll(".code-block").forEach((wrapper) => {
+        const button = wrapper.querySelector(".copy-code");
+        const codeElement = wrapper.querySelector("code");
+        if (!button || !codeElement) return;
+
+        button.addEventListener("click", async () => {
+          const text = codeElement.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            const original = button.textContent;
+            button.textContent = "Copiado!";
+            button.disabled = true;
+            setTimeout(() => {
+              button.textContent = original;
+              button.disabled = false;
+            }, 2000);
+          } catch (error) {
+            console.error("Falha ao copiar:", error);
+            button.textContent = "Erro :(";
+            setTimeout(() => (button.textContent = "Copiar"), 2000);
+          }
+        });
+      });
+
+      // Scroll suave programático
+      document.querySelectorAll("[data-scroll]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.querySelector(btn.dataset.scroll);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      // Destacar item ativo no TOC
+      const sections = document.querySelectorAll("main section[id]");
+      const tocLinks = document.querySelectorAll(".toc__list a");
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              tocLinks.forEach((link) => {
+                link.classList.toggle(
+                  "is-active",
+                  link.getAttribute("href") === `#${entry.target.id}`
+                );
+              });
+            }
+          });
+        },
+        {
+          root: null,
+          rootMargin: "-40% 0px -50% 0px",
+          threshold: 0.1,
+        }
+      );
+
+      sections.forEach((section) => observer.observe(section));
+    });
+  </script>
+</body>
+</html>
+
