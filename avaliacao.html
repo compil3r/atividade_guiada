@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atividade Avaliativa · Análise de Vendas de Rede de Lojas</title>
+  <meta name="description" content="Atividade avaliativa de Análise Exploratória de Dados sobre vendas de uma rede de lojas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2fb;
+      --surface-muted: #f9fafc;
+      --primary: #0062ff;
+      --primary-dark: #0043c4;
+      --primary-light: rgba(0, 98, 255, 0.12);
+      --accent: #00b686;
+      --warning: #f59e0b;
+      --warning-light: rgba(245, 158, 11, 0.12);
+      --text: #1c1f27;
+      --text-muted: #505667;
+      --border: #dfe3f5;
+      --shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.4);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: 0.25s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100%;
+    }
+
+    .material-symbols-rounded {
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-feature-settings: "liga";
+      font-feature-settings: "liga";
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+    }
+
+    a {
+      color: var(--primary-dark);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    a:hover {
+      color: var(--primary);
+    }
+
+    header.hero {
+      position: relative;
+      overflow: hidden;
+      padding: 120px clamp(32px, 8vw, 120px) 96px;
+      background: radial-gradient(circle at top left, rgba(0, 98, 255, 0.16), transparent 60%), var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 15% 25%, rgba(0, 182, 134, 0.18), transparent 35%);
+      pointer-events: none;
+    }
+
+    .hero__content {
+      position: relative;
+      max-width: 860px;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--warning-light);
+      color: #92400e;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 24px 0 16px;
+      font-size: clamp(38px, 6vw, 58px);
+      line-height: 1.05;
+    }
+
+    .lead {
+      font-size: clamp(18px, 2.3vw, 22px);
+      color: var(--text-muted);
+      max-width: 720px;
+    }
+
+    main {
+      padding: clamp(32px, 6vw, 72px);
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: clamp(32px, 5vw, 72px);
+    }
+
+    .overview {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: clamp(32px, 4vw, 48px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .overview h2 {
+      margin-top: 0;
+      font-size: 28px;
+    }
+
+    .overview__grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      margin-top: 24px;
+    }
+
+    .pill-card {
+      background: var(--surface-alt);
+      padding: 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pill-card h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .pill-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .module {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: clamp(32px, 4vw, 48px);
+    }
+
+    .module header {
+      margin-bottom: 24px;
+    }
+
+    .module h2 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: clamp(28px, 4vw, 36px);
+    }
+
+    .module .intro {
+      color: var(--text-muted);
+      font-size: 17px;
+      margin: 0;
+    }
+
+    .step {
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      padding: clamp(20px, 3vw, 28px);
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 5% 5%, rgba(0, 98, 255, 0.08), transparent 30%);
+      pointer-events: none;
+    }
+
+    .step header {
+      margin: 0;
+      z-index: 1;
+    }
+
+    .step h3 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 98, 255, 0.1);
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .chip.warning {
+      background: var(--warning-light);
+      color: #92400e;
+    }
+
+    .card__body {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+
+    :not(pre) code {
+      display: contents;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--primary-dark);
+      white-space: nowrap;
+      font-size: 0.95em;
+      line-height: 1.5;
+    }
+
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .callout__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: var(--primary-dark);
+      background: rgba(0, 98, 255, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+      font-family: "Material Symbols Rounded", sans-serif;
+      font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+      line-height: 1;
+    }
+
+    .callout[data-tone="importante"] {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .callout[data-tone="importante"] .callout__icon {
+      background: rgba(245, 158, 11, 0.22);
+      color: #92400e;
+    }
+
+    .callout strong {
+      color: var(--text);
+    }
+
+    .dataset-overview {
+      margin-top: 28px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .dataset-overview__header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 24px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dataset-overview__header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .dataset-overview__header p {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .dataset-overview__header .material-symbols-rounded {
+      font-size: 28px;
+      color: var(--primary-dark);
+    }
+
+    .dataset-overview__table {
+      overflow-x: auto;
+    }
+
+    .dataset-overview table {
+      width: 100%;
+      min-width: 540px;
+      border-collapse: collapse;
+    }
+
+    .dataset-overview th,
+    .dataset-overview td {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 15px;
+    }
+
+    .dataset-overview th {
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .dataset-overview tbody tr:nth-child(even) {
+      background: var(--surface-muted);
+    }
+
+    .dataset-overview td:first-child {
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      padding: 14px 26px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.01em;
+      font-size: 15px;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 12px 30px -18px rgba(0, 98, 255, 0.8);
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px -18px rgba(0, 50, 160, 0.5);
+    }
+
+    ul.checklist {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    ul.checklist li {
+      margin: 0;
+    }
+
+    footer {
+      padding: 48px clamp(24px, 6vw, 96px);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    @media (max-width: 720px) {
+      header.hero {
+        padding-top: 96px;
+        padding-bottom: 72px;
+      }
+
+      .step {
+        padding: 20px;
+      }
+
+      .callout {
+        grid-template-columns: auto 1fr;
+        align-items: flex-start;
+      }
+
+      .callout__icon {
+        width: 40px;
+        height: 40px;
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero" id="topo">
+    <div class="hero__content">
+      <span class="eyebrow">Atividade Avaliativa · AED</span>
+      <h1>Análise de Vendas de Rede de Lojas</h1>
+      <p class="lead">
+        Realize uma análise exploratória completa sobre o desempenho de vendas de uma rede de lojas. 
+        Organize os dados, identifique problemas, calcule estatísticas descritivas e extraia insights acionáveis.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="overview">
+      <h2>Informações Gerais</h2>
+      <p>
+        Esta atividade avaliativa tem duração estimada de <strong>2 horas</strong> e testa sua capacidade de aplicar os conceitos de Análise Exploratória de Dados de forma autônoma. 
+        Leia atentamente cada questão e forneça respostas completas com código, visualizações e interpretações.
+      </p>
+      <p>
+        O dataset <code>vendas_rede_lojas.csv</code> contém <strong>393 registros</strong> e <strong>10 variáveis</strong> com registros de vendas de uma rede de lojas de eletrônicos ao longo de 2024. 
+        Os dados apresentam problemas de qualidade que você precisará identificar e tratar.
+      </p>
+      <p style="margin-top: 24px;">
+        <a href="vendas_rede_lojas.csv" download class="btn primary">⬇️ Baixar arquivo CSV</a>
+      </p>
+
+      <p style="margin-top: 32px;"><strong>Prazo de entrega:</strong> até <strong>22 horas do dia 19/11</strong></p>
+
+      <p style="margin-top: 24px;"><strong>Formato da entrega:</strong></p>
+      <ul class="checklist">
+        <li><strong>Obrigatório:</strong> Link público do Google Colab com todas as análises realizadas</li>
+        <li>Código organizado e comentado</li>
+        <li>Visualizações claras e com títulos apropriados</li>
+        <li>Respostas às questões de forma clara e objetiva</li>
+        <li>Interpretações e conclusões bem fundamentadas</li>
+        <li><strong>Importante:</strong> Certifique-se de que o link do Colab está configurado como <strong>público</strong> (qualquer pessoa com o link pode visualizar)</li>
+      </ul>
+
+      <p style="margin-top: 24px;"><strong>Material de apoio:</strong></p>
+      <ul class="checklist">
+        <li>Consulte todo o material disponível na Blackboard</li>
+        <li>Em especial, revise a <strong>atividade guiada realizada na última semana</strong>, que contém exemplos práticos de todos os conceitos abordados nesta avaliação</li>
+        <li>Utilize os slides e materiais complementares disponibilizados</li>
+      </ul>
+
+      <p style="margin-top: 24px;"><strong>Regras importantes:</strong></p>
+      <ul class="checklist">
+        <li>É <strong>proibido</strong> solicitar ajuda para colegas</li>
+        <li>É <strong>proibido</strong> utilizar inteligência artificial (ChatGPT, Copilot, etc.) para resolver as questões</li>
+        <li>Esta é uma avaliação individual que testa seus conhecimentos adquiridos durante o curso</li>
+      </ul>
+
+      <p style="margin-top: 24px;"><strong>Critérios de avaliação:</strong></p>
+      <ul class="checklist">
+        <li>Correção técnica do código</li>
+        <li>Completude das respostas</li>
+        <li>Qualidade das visualizações</li>
+        <li>Clareza das interpretações</li>
+        <li>Organização e apresentação do trabalho</li>
+      </ul>
+    </section>
+
+    <section class="module" id="dataset">
+      <header>
+        <h2>Conhecendo o Dataset</h2>
+        <p class="intro">
+          O arquivo <code>vendas_rede_lojas.csv</code> contém registros de vendas de uma rede de lojas de eletrônicos 
+          ao longo de 2024. Os dados apresentam problemas de qualidade que você precisará identificar e tratar.
+        </p>
+      </header>
+
+      <div class="dataset-overview">
+        <div class="dataset-overview__header">
+          <span class="material-symbols-rounded" aria-hidden="true">table_view</span>
+          <div>
+            <h3>Dicionário de Dados</h3>
+            <p>Descrição das variáveis presentes no dataset</p>
+          </div>
+        </div>
+        <div class="dataset-overview__table">
+          <table>
+            <thead>
+              <tr>
+                <th>Variável</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Data</code></td>
+                <td>Texto (YYYY-MM-DD)</td>
+                <td>Data da venda</td>
+              </tr>
+              <tr>
+                <td><code>Loja</code></td>
+                <td>Categórica</td>
+                <td>Nome da loja onde ocorreu a venda</td>
+              </tr>
+              <tr>
+                <td><code>Regiao</code></td>
+                <td>Categórica</td>
+                <td>Região geográfica da loja</td>
+              </tr>
+              <tr>
+                <td><code>Produto</code></td>
+                <td>Categórica</td>
+                <td>Nome do produto vendido</td>
+              </tr>
+              <tr>
+                <td><code>Categoria</code></td>
+                <td>Categórica</td>
+                <td>Categoria do produto (Eletrônicos, Informática, Acessórios)</td>
+              </tr>
+              <tr>
+                <td><code>Quantidade</code></td>
+                <td>Numérica</td>
+                <td>Quantidade de unidades vendidas</td>
+              </tr>
+              <tr>
+                <td><code>Preco_Unitario</code></td>
+                <td>Numérica</td>
+                <td>Preço unitário do produto (R$)</td>
+              </tr>
+              <tr>
+                <td><code>Desconto_%</code></td>
+                <td>Numérica</td>
+                <td>Percentual de desconto aplicado</td>
+              </tr>
+              <tr>
+                <td><code>Valor_Total</code></td>
+                <td>Numérica</td>
+                <td>Valor total da venda (R$)</td>
+              </tr>
+              <tr>
+                <td><code>Vendedor</code></td>
+                <td>Categórica</td>
+                <td>Nome do vendedor responsável pela venda</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" id="questoes">
+      <header>
+        <h2>Questões da Atividade Avaliativa</h2>
+        <p class="intro">
+          Responda às questões abaixo de forma completa. Para cada questão, apresente código Python, 
+          resultados numéricos quando aplicável, visualizações quando solicitadas e interpretações claras.
+        </p>
+      </header>
+
+      <article class="step">
+        <header>
+          <h3>Questão 1: Carregamento e Inspeção Inicial</h3>
+        </header>
+        <div class="card__body">
+          <p>
+            Carregue o dataset <code>vendas_rede_lojas.csv</code> em um DataFrame chamado <code>df</code>. 
+            Realize uma inspeção inicial completa dos dados.
+          </p>
+          <p><strong>Responda:</strong></p>
+          <ul class="checklist">
+            <li>Quantas linhas e colunas possui o dataset?</li>
+            <li>Quais são os tipos de dados de cada coluna?</li>
+            <li>Quantos valores ausentes existem em cada coluna? Apresente uma tabela com a contagem e o percentual de valores faltantes por coluna.</li>
+            <li>Identifique o tipo de dados da coluna <code>Data</code>.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="step">
+        <header>
+          <h3>Questão 2: Tratamento de Valores Ausentes</h3>
+        </header>
+        <div class="card__body">
+          <p>
+            Trate os valores ausentes identificados na Questão 1.
+          </p>
+          <p><strong>Responda:</strong></p>
+          <ul class="checklist">
+            <li>Para a coluna <code>Desconto_%</code>, qual estratégia você escolheria para tratar os valores ausentes? Justifique sua escolha e implemente-a.</li>
+            <li>Para a coluna <code>Vendedor</code>, qual estratégia você escolheria? Justifique e implemente.</li>
+            <li>Para as colunas <code>Quantidade</code> e <code>Preco_Unitario</code>, avalie o impacto de remover as linhas com valores ausentes. Quantas linhas seriam perdidas? Você recomendaria essa estratégia?</li>
+            <li>Implemente uma estratégia de tratamento para <code>Quantidade</code> e <code>Preco_Unitario</code> e justifique sua escolha.</li>
+            <li>Após o tratamento, verifique se ainda existem valores ausentes. Apresente um resumo final.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="step">
+        <header>
+          <h3>Questão 3: Organização e Limpeza de Dados</h3>
+        </header>
+        <div class="card__body">
+          <p>
+            Organize e limpe os dados conforme necessário.
+          </p>
+          <p><strong>Responda:</strong></p>
+          <ul class="checklist">
+            <li>Converta a coluna <code>Data</code> para o tipo datetime, se necessário.</li>
+            <li>A coluna <code>Valor_Total</code> está incorreta. Recalcule-a usando <code>Quantidade</code>, <code>Preco_Unitario</code> e <code>Desconto_%</code>.</li>
+            <li>Crie uma nova variável chamada <code>Valor_Sem_Desconto</code> que calcule o valor total sem considerar o desconto.</li>
+            <li>Apresente um resumo das alterações realizadas.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="step">
+        <header>
+          <h3>Questão 4: Estatística Descritiva</h3>
+        </header>
+        <div class="card__body">
+          <p>
+            Calcule medidas de tendência central e dispersão para as variáveis numéricas relevantes.
+          </p>
+          <p><strong>Responda:</strong></p>
+          <ul class="checklist">
+            <li>Para a variável <code>Valor_Total</code>, calcule e apresente: média, mediana, desvio padrão, mínimo e máximo.</li>
+            <li>Compare média e mediana de <code>Valor_Total</code>. O que isso indica sobre a distribuição dos dados?</li>
+            <li>Calcule a média de <code>Valor_Total</code> por <code>Regiao</code>. Qual região apresenta maior média de vendas?</li>
+            <li>Calcule a mediana de <code>Quantidade</code> por <code>Categoria</code>. Qual categoria tem a maior mediana?</li>
+            <li>Apresente um resumo estatístico completo usando <code>.describe()</code> para as variáveis numéricas.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="step">
+        <header>
+          <h3>Questão 5: Identificação e Análise de Outliers</h3>
+        </header>
+        <div class="card__body">
+          <p>
+            Identifique e analise valores atípicos (outliers) nas variáveis numéricas.
+          </p>
+          <p><strong>Responda:</strong></p>
+          <ul class="checklist">
+            <li>Calcule os quartis (Q1, Q2/mediana, Q3) para a variável <code>Valor_Total</code>. Use o método <code>.quantile()</code> do pandas.</li>
+            <li>Calcule o intervalo interquartil (IQR = Q3 - Q1) para <code>Valor_Total</code>.</li>
+            <li>Use os quartis e o IQR para identificar outliers em <code>Valor_Total</code>. Considere como outliers valores que estão abaixo de Q1 - 1.5×IQR ou acima de Q3 + 1.5×IQR. Quantos outliers foram encontrados?</li>
+            <li>Calcule os quartis e identifique outliers para a variável <code>Quantidade</code> usando o mesmo método.</li>
+            <li>Analise se esses outliers são erros de digitação ou vendas legítimas. Justifique sua resposta.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="step">
+        <header>
+          <h3>Questão 6: Análise de Relações entre Variáveis</h3>
+        </header>
+        <div class="card__body">
+          <p>
+            Explore relações entre as variáveis do dataset.
+          </p>
+          <p><strong>Responda:</strong></p>
+          <ul class="checklist">
+            <li>Calcule a matriz de correlação entre as variáveis numéricas (<code>Quantidade</code>, <code>Preco_Unitario</code>, <code>Desconto_%</code>, <code>Valor_Total</code>). Apresente a matriz e identifique a maior correlação positiva e negativa.</li>
+            <li>Crie um gráfico de dispersão (scatter plot) entre <code>Quantidade</code> e <code>Valor_Total</code>. Descreva a relação observada.</li>
+            <li>Crie um boxplot comparando <code>Valor_Total</code> por <code>Regiao</code> (usando <code>x="Regiao"</code> e <code>y="Valor_Total"</code>). Qual região apresenta maior variabilidade?</li>
+            <li>Analise a relação entre <code>Desconto_%</code> e <code>Valor_Total</code>. Crie uma visualização apropriada e descreva o padrão encontrado.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="step">
+        <header>
+          <h3>Questão 7: Insights e Recomendações</h3>
+        </header>
+        <div class="card__body">
+          <p>
+            Com base em todas as análises realizadas, extraia insights acionáveis.
+          </p>
+          <p><strong>Responda:</strong></p>
+          <ul class="checklist">
+            <li>Apresente 1 insight principal sobre o desempenho das vendas. Para este insight, forneça: (a) a observação (o que foi encontrado), (b) a interpretação (o que isso significa) e (c) uma recomendação acionável.</li>
+            <li>Identifique qual loja teve o melhor desempenho em termos de valor total de vendas.</li>
+            <li>Identifique qual produto teve maior quantidade total vendida.</li>
+            <li>Com base na análise de outliers, há alguma ação recomendada para a gestão da rede?</li>
+            <li>Quais são as principais limitações dos dados que você identificou durante a análise?</li>
+          </ul>
+        </div>
+      </article>
+
+    </section>
+  </main>
+
+  <footer>
+    Atividade Avaliativa · Prof. Vitor Hugo | Inteligência Artificial e Ciência de Dados
+  </footer>
+</body>
+</html>
+
